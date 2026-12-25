@@ -1,0 +1,6 @@
+/etc/config/frr
+/etc/frr/luci-secrets.json
+/etc/frr/frr.conf.lastgood
+/etc/frr/daemons.lastgood
+/etc/frr/frr.conf.manual.bak
+/etc/frr/daemons.manual.bak

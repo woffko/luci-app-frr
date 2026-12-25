@@ -1,24 +1,30 @@
 {
 	"luci-app-frr": {
-		"description": "授予 FRR 管理访问权限",
+		"description": "Grant access to FRR routing configuration and status",
 		"read": {
-			"uci": ["frr"],
+			"uci": [ "frr" ],
 			"ubus": {
-				"rc": ["status"],
-				"service": ["list"]
-			},
-			"file": {
-				"/usr/sbin/frr-uci-export --check": ["exec"],
-				"/usr/sbin/frr-status": ["exec"],
-				"/usr/bin/vtysh -c *": ["exec"],
-				"/bin/ls /sys/class/net": ["exec"]
+				"luci.frr": [
+					"status",
+					"ospf",
+					"bgp",
+					"bfd",
+					"routes",
+					"interfaces",
+					"preview",
+					"secret_status"
+				]
 			}
 		},
 		"write": {
-			"uci": ["frr"],
-			"file": {
-				"/usr/sbin/frr-uci-export": ["exec"],
-				"/usr/bin/vtysh -c *": ["exec"]
+			"uci": [ "frr" ],
+			"ubus": {
+				"luci.frr": [
+					"apply",
+					"adopt_manual",
+					"set_secret",
+					"clear_secret"
+				]
 			}
 		}
 	}

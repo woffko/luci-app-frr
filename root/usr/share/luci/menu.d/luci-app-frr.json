@@ -1,7 +1,28 @@
 {
 	"admin/network/frr": {
-		"action": { "type": "view", "path": "frr/main" },
+		"title": "FRR Routing",
 		"order": 60,
-		"title": "FRR 动态路由"
+		"action": {
+			"type": "firstchild"
+		},
+		"depends": {
+			"acl": [ "luci-app-frr" ]
+		}
+	},
+	"admin/network/frr/status": {
+		"title": "Status",
+		"order": 10,
+		"action": {
+			"type": "view",
+			"path": "frr/status"
+		}
+	},
+	"admin/network/frr/config": {
+		"title": "Configuration",
+		"order": 20,
+		"action": {
+			"type": "view",
+			"path": "frr/config"
+		}
 	}
 }
