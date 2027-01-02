@@ -94,6 +94,19 @@ function redistValidator(proto) {
 function free(o) { o.optional = true; return o; }
 function freeKeep(o) { o.optional = true; o.retain = true; return o; }
 
+/* LuCI does not store a Flag whose value equals its default, and frr-uci-export
+ * reads a missing option as off unless it says otherwise. A default of '1' is
+ * therefore right only where the generator takes a missing option as on
+ * (disable_tcp_vty, a BFD peer's enabled). */
+
+/* Add a BGP neighbor that is activated from the start. The section is created
+ * after the form was parsed: parsing drops options of a section not rendered
+ * yet, and a parse that fails then leaves no section behind. */
+function addActiveNeighbor(ev, name) {
+	var map = this.map, conf = this.uciconfig || map.config, type = this.sectiontype;
+	return map.save(function() { map.data.set(conf, map.data.add(conf, type, name), 'activate', '1'); }, true);
+}
+
 /* Write-only secret field: never fetches or displays existing secrets in the browser. */
 function addSecretField(section, prefix, uciOpt, title, desc, secretMap, dependsList) {
 	var o = freeKeep(section.option(form.Value, '_sec_' + uciOpt, title, desc));
@@ -234,7 +247,6 @@ return view.extend({
 		o = s.option(form.Flag, 'enabled', _('Enable FRR'), _('When disabled, all FRR daemons are stopped.'));
 		o = s.option(form.Flag, 'manual', _('Manual configuration mode'),
 			_('Keep hand-edited /etc/frr/frr.conf and /etc/frr/daemons untouched. Disable only when you want LuCI to manage FRR configuration.'));
-		o.default = '1';
 		o = free(s.option(form.Value, 'hostname', _('Hostname'), _('Leave empty to use the system hostname.')));
 		o.validate = validIdent;
 		o = s.option(form.ListValue, 'log_level', _('Log level'));
@@ -385,6 +397,7 @@ return view.extend({
 		sub = o.subsection;
 		sub.anonymous = true;
 		sub.addremove = true;
+		sub.handleAdd = addActiveNeighbor;
 		o = free(sub.option(form.Value, 'address', _('Neighbor address')));
 		o.validate = function(sid, val) { return val === '' || v46(val) || _('Invalid IPv4/IPv6 address'); };
 		o = free(sub.option(form.Value, 'remote_as', _('Remote AS')));
@@ -402,7 +415,6 @@ return view.extend({
 		o.validate = intRange(1, 255);
 		o = sub.option(form.Flag, 'bfd', _('Enable BFD'), _('Requires frr-bfdd.'));
 		o = sub.option(form.Flag, 'activate', _('Activate in address-family'));
-		o.default = '1';
 		o = free(sub.option(form.Value, 'prefix_list_in', _('Inbound prefix-list')));
 		o.validate = validIdent;
 		o = free(sub.option(form.Value, 'prefix_list_out', _('Outbound prefix-list')));

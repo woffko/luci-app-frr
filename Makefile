@@ -5,7 +5,7 @@ LUCI_TITLE:=LuCI support for FRR routing suite
 LUCI_DEPENDS:=+luci-base +rpcd-mod-ucode +ucode-mod-fs +ucode-mod-uci +frr +frr-zebra +frr-watchfrr +frr-staticd
 LUCI_PKGARCH:=all
 PKG_VERSION:=1.1.0
-PKG_RELEASE:=1
+PKG_RELEASE:=2
 PKG_LICENSE:=GPL-3.0-or-later
 
 define Package/luci-app-frr/conffiles

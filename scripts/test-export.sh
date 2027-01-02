@@ -277,6 +277,45 @@ gen "$BASE/g1.db" >/dev/null
 gen "$BASE/g2.db" >/dev/null
 wantre "config-only change uses frr-reload.py" "^python3 .*--reload" "$FRR_TEST_SVCLOG"
 
+echo "== H. A switch missing from UCI means the same to the form and the generator =="
+# LuCI removes a switch from UCI when its value equals the form's default, so
+# the default has to be what the generator assumes when the option is missing.
+cat > "$BASE/h.db" <<'EOF'
+frr.global=frr
+frr.global.enabled='1'
+frr.bgp=bgp
+frr.bgp.enabled='1'
+frr.bgp.as='65001'
+frr.n1=bgp_neighbor
+frr.n1.address='10.99.0.2'
+frr.n1.remote_as='65002'
+frr.n1.activate='1'
+frr.n2=bgp_neighbor
+frr.n2.address='10.99.0.6'
+frr.n2.remote_as='65003'
+frr.bfd1=bfd
+frr.bfd1.peer='10.99.0.2'
+EOF
+if gen "$BASE/h.db"; then ok "missing manual means managed by UCI"; else bad "generator failed: $(cat "$BASE/stderr.txt")"; fi
+want    "neighbor with activate=1 is activated"   "  neighbor 10.99.0.2 activate" "$conf"
+wantnot "neighbor without activate is not"        "  neighbor 10.99.0.6 activate" "$conf"
+want    "missing disable_tcp_vty closes the VTYs" "-P 0"                          "$daemons"
+wantnot "missing BFD enabled leaves the peer up"  "shutdown"                      "$conf"
+
+FORM=$SRC/htdocs/luci-static/resources/view/frr/config.js
+on_by_default=$(awk -v q="'" '
+	/form\.Flag, / { split($0, part, q); name = ""; for (i in part) if (part[i] ~ /form\.Flag, $/) name = part[i + 1]; next }
+	/^[[:space:]]*o = / { name = "" }
+	index($0, "o.default = " q "1" q) && name != "" { print name }' "$FORM" | sort | tr '\n' ' ')
+if [ "$on_by_default" = "disable_tcp_vty enabled " ]; then
+	ok "only switches that are on when missing default to on in the form"
+else
+	bad "switches that default to on in the form: $on_by_default"
+fi
+want "the neighbor section uses addActiveNeighbor" "sub.handleAdd = addActiveNeighbor;" "$FORM"
+want "activate is set after the parse, inside the save" \
+	"return map.save(function() { map.data.set(conf, map.data.add(conf, type, name), 'activate', '1'); }, true);" "$FORM"
+
 echo
 printf 'Passed %d, Failed %d\n' "$pass" "$fail"
 [ -n "${KEEP:-}" ] && echo "Workdir kept at $BASE (KEEP=1)"
