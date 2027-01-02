@@ -1041,13 +1041,16 @@ gen_vrrp() {
 		req_uint "vrrp.vrid" "$v" 1 255
 		echo "!"
 		echo "interface $i"
-		[ "$(uci -q get "frr.$sid.version")" = "3" ] && echo " vrrp $v version 3"
+		# "vrrp N" alone also sets version 3, so the version goes into the one
+		# line that creates the group.
+		ver=$(uci -q get "frr.$sid.version")
+		ver=${ver:-3}
+		req_uint "vrrp.version" "$ver" 2 3
+		echo " vrrp $v version $ver"
 		pr=$(uci -q get "frr.$sid.priority")
 		if [ -n "$pr" ]; then
 			req_uint "vrrp.priority" "$pr" 1 254
 			echo " vrrp $v priority $pr"
-		else
-			echo " vrrp $v"
 		fi
 		a=$(uci -q get "frr.$sid.addr")
 		if [ -n "$a" ]; then
@@ -1059,7 +1062,8 @@ gen_vrrp() {
 			req_uint "vrrp.advertise_interval" "$ai" 10 40950
 			echo " vrrp $v advertisement-interval $ai"
 		fi
-		[ "$(uci -q get "frr.$sid.preempt")" = "1" ] && echo " vrrp $v preempt"
+		# vrrpd preempts unless told otherwise
+		[ "$(uci -q get "frr.$sid.preempt")" = "0" ] && echo " no vrrp $v preempt"
 		[ "$(uci -q get "frr.$sid.shutdown")" = "1" ] && echo " vrrp $v shutdown"
 	done
 }

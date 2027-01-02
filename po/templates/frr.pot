@@ -39,7 +39,7 @@ msgstr ""
 msgid "Activate in address-family"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:813
+#: htdocs/luci-static/resources/view/frr/config.js:816
 msgid ""
 "Additional raw vtysh lines (such as route-maps, NHRP, PBR, or OpenFabric). "
 "Validated with vtysh -C before applying."
@@ -82,7 +82,7 @@ msgid "Advertised Networks"
 msgstr ""
 
 #: htdocs/luci-static/resources/view/frr/config.js:799
-msgid "Advertisement interval (cs)"
+msgid "Advertisement interval (ms)"
 msgstr ""
 
 #: htdocs/luci-static/resources/view/frr/config.js:510
@@ -270,6 +270,12 @@ msgstr ""
 msgid "Default: 1000"
 msgstr ""
 
+#: htdocs/luci-static/resources/view/frr/config.js:800
+msgid ""
+"Default: 1000. Use a multiple of 10. With version 2 use whole seconds, the "
+"same on all routers."
+msgstr ""
+
 #: htdocs/luci-static/resources/view/frr/config.js:327
 msgid "Default: 200"
 msgstr ""
@@ -411,7 +417,7 @@ msgid "Enable Segment Routing"
 msgstr ""
 
 #: htdocs/luci-static/resources/view/frr/config.js:536
-#: htdocs/luci-static/resources/view/frr/config.js:811
+#: htdocs/luci-static/resources/view/frr/config.js:814
 #: htdocs/luci-static/resources/view/frr/status.js:173
 msgid "Enabled"
 msgstr ""
@@ -448,7 +454,7 @@ msgstr ""
 msgid "FRR Version"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:812
+#: htdocs/luci-static/resources/view/frr/config.js:815
 msgid "FRR configuration lines"
 msgstr ""
 
@@ -858,6 +864,12 @@ msgstr ""
 msgid "Must be an integer between %d and %d"
 msgstr ""
 
+#: htdocs/luci-static/resources/view/frr/config.js:803
+msgid ""
+"Must be the same on all routers of the group. Up to 1.1.0-r1 this setting "
+"had no effect and version 3 was used."
+msgstr ""
+
 #: htdocs/luci-static/resources/view/frr/config.js:626
 msgid "NET address"
 msgstr ""
@@ -1065,7 +1077,7 @@ msgstr ""
 msgid "Point-to-point"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:804
+#: htdocs/luci-static/resources/view/frr/config.js:806
 msgid "Preempt"
 msgstr ""
 
@@ -1140,7 +1152,7 @@ msgstr ""
 msgid "RP address (IPv6)"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:808
+#: htdocs/luci-static/resources/view/frr/config.js:811
 msgid "Raw Config"
 msgstr ""
 
@@ -1300,7 +1312,7 @@ msgstr ""
 msgid "Showing %d-%d of %d routes"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:805
+#: htdocs/luci-static/resources/view/frr/config.js:808
 msgid "Shutdown"
 msgstr ""
 
@@ -1429,7 +1441,7 @@ msgid "Variance"
 msgstr ""
 
 #: htdocs/luci-static/resources/view/frr/config.js:557
-#: htdocs/luci-static/resources/view/frr/config.js:801
+#: htdocs/luci-static/resources/view/frr/config.js:802
 msgid "Version"
 msgstr ""
 

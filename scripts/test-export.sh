@@ -329,7 +329,7 @@ on_by_default=$(awk -v q="'" '
 	/form\.Flag, / { split($0, part, q); name = ""; for (i in part) if (part[i] ~ /form\.Flag, $/) name = part[i + 1]; next }
 	/^[[:space:]]*o = / { name = "" }
 	index($0, "o.default = " q "1" q) && name != "" { print name }' "$FORM" | sort | tr '\n' ' ')
-if [ "$on_by_default" = "disable_tcp_vty enabled " ]; then
+if [ "$on_by_default" = "disable_tcp_vty enabled preempt " ]; then
 	ok "only switches that are on when missing default to on in the form"
 else
 	bad "switches that default to on in the form: $on_by_default"
@@ -513,6 +513,31 @@ if gen "$BASE/s.db" --stdout; then ok "an unfinished RIP section stops nothing";
 secret_db bgp_neighbor activate 1 password none > "$BASE/s.db"
 if gen "$BASE/s.db" --stdout; then ok "reference none does not stop the export"; else bad "reference none stops the export: $(cat "$BASE/stderr.txt")"; fi
 wantnot "reference none means no password" " password " "$BASE/stdout.txt"
+
+echo "== J. VRRP version and preempt =="
+cat > "$BASE/j.db" <<'EOF'
+frr.global=frr
+frr.global.enabled='1'
+frr.global.manual='0'
+frr.v1=vrrp
+frr.v1.ifname='eth5'
+frr.v1.vrid='5'
+frr.v1.version='2'
+frr.v1.preempt='0'
+frr.v2=vrrp
+frr.v2.ifname='eth6'
+frr.v2.vrid='6'
+frr.v2.priority='150'
+EOF
+if gen "$BASE/j.db"; then ok "generator exited 0"; else bad "generator failed: $(cat "$BASE/stderr.txt")"; fi
+vrrp_lines() { sed -n 's/^ \(.*vrrp .*\)$/\1/p' "$conf" | tr '\n' ';'; }
+if [ "$(vrrp_lines)" = "vrrp 5 version 2;no vrrp 5 preempt;vrrp 6 version 3;vrrp 6 priority 150;" ]; then
+	ok "version 2 and no preemption are written, the defaults are version 3 and preemption"
+else
+	bad "unexpected VRRP lines: $(vrrp_lines)"
+fi
+sed "s/^frr.v1.version=.*/frr.v1.version='4'/" "$BASE/j.db" > "$BASE/j2.db"
+if gen "$BASE/j2.db" --stdout; then bad "accepted VRRP version 4"; else ok "rejected VRRP version 4"; fi
 
 echo "== L. Secret store of the rpcd backend =="
 if [ -n "$REAL_UCODE" ]; then

@@ -100,7 +100,7 @@ function freeKeep(o) { o.optional = true; o.retain = true; return o; }
 /* LuCI does not store a Flag whose value equals its default, and frr-uci-export
  * reads a missing option as off unless it says otherwise. A default of '1' is
  * therefore right only where the generator takes a missing option as on
- * (disable_tcp_vty, a BFD peer's enabled). */
+ * (disable_tcp_vty, a BFD peer's enabled, preempt of VRRP). */
 
 /* Add a BGP neighbor that is activated from the start. The section is created
  * after the form was parsed: parsing drops options of a section not rendered
@@ -796,12 +796,15 @@ return view.extend({
 		o.validate = intRange(1, 254);
 		o = free(s.option(form.Value, 'addr', _('Virtual IP')));
 		o.validate = function(sid, val) { return val === '' || v4(val) || _('Invalid IPv4 address'); };
-		o = free(s.option(form.Value, 'advertise_interval', _('Advertisement interval (cs)')));
+		o = free(s.option(form.Value, 'advertise_interval', _('Advertisement interval (ms)'),
+			_('Default: 1000. Use a multiple of 10. With version 2 use whole seconds, the same on all routers.')));
 		o.validate = intRange(10, 40950);
-		o = free(s.option(form.ListValue, 'version', _('Version')));
+		o = free(s.option(form.ListValue, 'version', _('Version'),
+			_('Must be the same on all routers of the group. Up to 1.1.0-r1 this setting had no effect and version 3 was used.')));
 		o.value('2', 'VRRPv2');
 		o.value('3', 'VRRPv3');
 		o = s.option(form.Flag, 'preempt', _('Preempt'));
+		o.default = '1';
 		o = s.option(form.Flag, 'shutdown', _('Shutdown'));
 
 		/* ================= Raw Config ================= */
