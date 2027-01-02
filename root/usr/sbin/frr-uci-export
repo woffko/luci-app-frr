@@ -489,11 +489,11 @@ gen_bgp() {
 		echo " distance bgp $de $di $dl"
 	fi
 	if on bgp.gr; then
-		echo " graceful-restart"
+		echo " bgp graceful-restart"
 		gp=$(g bgp.gr_period)
 		if [ -n "$gp" ]; then
 			req_uint "bgp.gr_period" "$gp" 1 3600
-			echo " graceful-restart period $gp"
+			echo " bgp graceful-restart restart-time $gp"
 		fi
 	fi
 	me=$(g bgp.maxpath_ebgp)

@@ -657,6 +657,22 @@ else
 	bad "expected 2 copies of repeated raw line"
 fi
 
+echo "== O. BGP graceful restart syntax =="
+cat > "$BASE/o_gr.db" <<'EOF'
+frr.global=frr
+frr.global.enabled='1'
+frr.global.manual='0'
+frr.bgp=bgp
+frr.bgp.enabled='1'
+frr.bgp.as='65001'
+frr.bgp.gr='1'
+frr.bgp.gr_period='120'
+EOF
+gen "$BASE/o_gr.db" --stdout || bad "BGP graceful restart export failed"
+want    "BGP graceful-restart emitted"              " bgp graceful-restart"                  "$BASE/stdout.txt"
+want    "BGP graceful-restart restart-time emitted" " bgp graceful-restart restart-time 120" "$BASE/stdout.txt"
+wantnot "legacy graceful-restart period omitted"    " graceful-restart period"               "$BASE/stdout.txt"
+
 echo
 printf 'Passed %d, Failed %d\n' "$pass" "$fail"
 [ -n "${KEEP:-}" ] && echo "Workdir kept at $BASE (KEEP=1)"
