@@ -288,7 +288,9 @@ return view.extend({
 		o = free(s.option(form.Value, 'hostname', _('Hostname'), _('Leave empty to use the system hostname.')));
 		o.validate = validIdent;
 		o = s.option(form.ListValue, 'log_level', _('Log level'));
-		['errors', 'warnings', 'informational', 'debugging'].forEach(function(v) { o.value(v, v); });
+		['emergencies', 'alerts', 'critical', 'errors', 'warnings', 'notifications', 'informational', 'debugging']
+			.forEach(function(v) { o.value(v, v); });
+		o.default = 'informational';
 		o = s.option(form.Flag, 'disable_tcp_vty', _('Disable local TCP VTY ports (-P 0)'),
 			_('Recommended. Disables 127.0.0.1:26xx telnet vty ports and uses local Unix sockets via vtysh only.'));
 		o.default = '1';

@@ -539,6 +539,18 @@ fi
 sed "s/^frr.v1.version=.*/frr.v1.version='4'/" "$BASE/j.db" > "$BASE/j2.db"
 if gen "$BASE/j2.db" --stdout; then bad "accepted VRRP version 4"; else ok "rejected VRRP version 4"; fi
 
+echo "== K. The form offers every log level and starts from the generator's default =="
+levels=$(sed -n "/'log_level'/,/o.default/s/.*\[\(.*\)\].*/\1/p" "$FORM" | tr -d "',")
+if [ "$levels" = "emergencies alerts critical errors warnings notifications informational debugging" ]; then ok "all eight levels"; else bad "levels in the form: $levels"; fi
+for l in $levels; do
+	printf "frr.global=frr\nfrr.global.enabled='1'\nfrr.global.log_level='%s'\n" "$l" > "$BASE/k.db"
+	gen "$BASE/k.db" --stdout && grep -qx "log syslog $l" "$BASE/stdout.txt" || bad "generator refused log level $l"
+done
+printf "frr.global=frr\nfrr.global.enabled='1'\n" > "$BASE/k.db"
+gen "$BASE/k.db" --stdout
+formdef=$(sed -n "/'log_level'/,/o.default/s/.*o.default = '\(.*\)';/\1/p" "$FORM")
+want "a missing log level means $formdef to both" "log syslog $formdef" "$BASE/stdout.txt"
+
 echo "== L. Secret store of the rpcd backend =="
 if [ -n "$REAL_UCODE" ]; then
 	R=$BASE/root

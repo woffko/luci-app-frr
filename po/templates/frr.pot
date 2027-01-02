@@ -9,7 +9,7 @@ msgstr ""
 msgid "0 routes"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:374
+#: htdocs/luci-static/resources/view/frr/config.js:376
 msgid "0-255; 0 disables DR election."
 msgstr ""
 
@@ -23,23 +23,23 @@ msgstr ""
 msgid "AD / Metric"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:658
+#: htdocs/luci-static/resources/view/frr/config.js:660
 msgid "AS number / name"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:755
+#: htdocs/luci-static/resources/view/frr/config.js:757
 msgid "Absolute"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:477
+#: htdocs/luci-static/resources/view/frr/config.js:479
 msgid "Action"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:455
+#: htdocs/luci-static/resources/view/frr/config.js:457
 msgid "Activate in address-family"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:816
+#: htdocs/luci-static/resources/view/frr/config.js:818
 msgid ""
 "Additional raw vtysh lines (such as route-maps, NHRP, PBR, or OpenFabric). "
 "Validated with vtysh -C before applying."
@@ -49,12 +49,12 @@ msgstr ""
 msgid "Address"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:471
-#: htdocs/luci-static/resources/view/frr/config.js:507
+#: htdocs/luci-static/resources/view/frr/config.js:473
+#: htdocs/luci-static/resources/view/frr/config.js:509
 msgid "Address family"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:570
+#: htdocs/luci-static/resources/view/frr/config.js:572
 msgid "Administrative distance"
 msgstr ""
 
@@ -62,46 +62,46 @@ msgstr ""
 msgid "Adopt UCI management for FRR?"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:308
-#: htdocs/luci-static/resources/view/frr/config.js:397
-#: htdocs/luci-static/resources/view/frr/config.js:554
-#: htdocs/luci-static/resources/view/frr/config.js:621
+#: htdocs/luci-static/resources/view/frr/config.js:310
+#: htdocs/luci-static/resources/view/frr/config.js:399
+#: htdocs/luci-static/resources/view/frr/config.js:556
+#: htdocs/luci-static/resources/view/frr/config.js:623
 msgid "Advanced"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:492
+#: htdocs/luci-static/resources/view/frr/config.js:494
 msgid "Advertised IPv4 networks"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:497
+#: htdocs/luci-static/resources/view/frr/config.js:499
 msgid "Advertised IPv6 networks"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:357
+#: htdocs/luci-static/resources/view/frr/config.js:359
 msgid "Advertised Networks"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:799
+#: htdocs/luci-static/resources/view/frr/config.js:801
 msgid "Advertisement interval (ms)"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:510
+#: htdocs/luci-static/resources/view/frr/config.js:512
 msgid "Aggregate prefix"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:396
+#: htdocs/luci-static/resources/view/frr/config.js:398
 msgid "Aggregates"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:759
+#: htdocs/luci-static/resources/view/frr/config.js:761
 msgid "Algorithm"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:337
+#: htdocs/luci-static/resources/view/frr/config.js:339
 msgid "Always originate"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:547
+#: htdocs/luci-static/resources/view/frr/config.js:549
 msgid "Always originate default route"
 msgstr ""
 
@@ -109,30 +109,30 @@ msgstr ""
 msgid "Apply Method"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:347
-#: htdocs/luci-static/resources/view/frr/config.js:363
+#: htdocs/luci-static/resources/view/frr/config.js:349
+#: htdocs/luci-static/resources/view/frr/config.js:365
 msgid "Area ID"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:349
+#: htdocs/luci-static/resources/view/frr/config.js:351
 msgid "Area type"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:305
+#: htdocs/luci-static/resources/view/frr/config.js:307
 msgid "Areas"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:379
-#: htdocs/luci-static/resources/view/frr/config.js:590
+#: htdocs/luci-static/resources/view/frr/config.js:381
+#: htdocs/luci-static/resources/view/frr/config.js:592
 msgid "Authentication"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:383
-#: htdocs/luci-static/resources/view/frr/config.js:594
+#: htdocs/luci-static/resources/view/frr/config.js:385
+#: htdocs/luci-static/resources/view/frr/config.js:596
 msgid "Authentication key"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:522
+#: htdocs/luci-static/resources/view/frr/config.js:524
 #: htdocs/luci-static/resources/view/frr/status.js:208
 msgid "BFD"
 msgstr ""
@@ -141,15 +141,15 @@ msgstr ""
 msgid "BFD Peers"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:390
+#: htdocs/luci-static/resources/view/frr/config.js:392
 msgid "BGP"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:503
+#: htdocs/luci-static/resources/view/frr/config.js:505
 msgid "BGP Aggregates"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:434
+#: htdocs/luci-static/resources/view/frr/config.js:436
 msgid "BGP Neighbors"
 msgstr ""
 
@@ -157,11 +157,11 @@ msgstr ""
 msgid "BGP Sessions"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:673
+#: htdocs/luci-static/resources/view/frr/config.js:675
 msgid "Babel"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:682
+#: htdocs/luci-static/resources/view/frr/config.js:684
 msgid "Babel Interfaces"
 msgstr ""
 
@@ -173,11 +173,11 @@ msgstr ""
 msgid "Back up and adopt"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:775
+#: htdocs/luci-static/resources/view/frr/config.js:777
 msgid "Binding SID"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:481
+#: htdocs/luci-static/resources/view/frr/config.js:483
 msgid "CIDR or \"any\""
 msgstr ""
 
@@ -185,7 +185,7 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:777
+#: htdocs/luci-static/resources/view/frr/config.js:779
 msgid "Candidate paths"
 msgstr ""
 
@@ -200,11 +200,11 @@ msgid ""
 "Check system logs or apply the configuration from the Configuration page."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:649
+#: htdocs/luci-static/resources/view/frr/config.js:651
 msgid "Circuit type"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:763
+#: htdocs/luci-static/resources/view/frr/config.js:765
 msgid "Clear N flag"
 msgstr ""
 
@@ -216,7 +216,7 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:769
+#: htdocs/luci-static/resources/view/frr/config.js:771
 msgid "Color"
 msgstr ""
 
@@ -235,11 +235,11 @@ msgstr ""
 msgid "Control characters and line breaks are not allowed"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:372
+#: htdocs/luci-static/resources/view/frr/config.js:374
 msgid "Cost"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:374
+#: htdocs/luci-static/resources/view/frr/config.js:376
 msgid "DR priority"
 msgstr ""
 
@@ -251,53 +251,53 @@ msgstr ""
 msgid "Dead Time"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:377
-#: htdocs/luci-static/resources/view/frr/config.js:634
-#: htdocs/luci-static/resources/view/frr/config.js:650
-#: htdocs/luci-static/resources/view/frr/config.js:688
+#: htdocs/luci-static/resources/view/frr/config.js:379
+#: htdocs/luci-static/resources/view/frr/config.js:636
+#: htdocs/luci-static/resources/view/frr/config.js:652
+#: htdocs/luci-static/resources/view/frr/config.js:690
 msgid "Default"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:573
+#: htdocs/luci-static/resources/view/frr/config.js:575
 msgid "Default metric"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:339
+#: htdocs/luci-static/resources/view/frr/config.js:341
 msgid "Default route metric"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:329
+#: htdocs/luci-static/resources/view/frr/config.js:331
 msgid "Default: 1000"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:800
+#: htdocs/luci-static/resources/view/frr/config.js:802
 msgid ""
 "Default: 1000. Use a multiple of 10. With version 2 use whole seconds, the "
 "same on all routers."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:327
+#: htdocs/luci-static/resources/view/frr/config.js:329
 msgid "Default: 200"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:530
+#: htdocs/luci-static/resources/view/frr/config.js:532
 msgid "Default: 3"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:532
 #: htdocs/luci-static/resources/view/frr/config.js:534
+#: htdocs/luci-static/resources/view/frr/config.js:536
 msgid "Default: 300"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:331
+#: htdocs/luci-static/resources/view/frr/config.js:333
 msgid "Default: 5000"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:479
+#: htdocs/luci-static/resources/view/frr/config.js:481
 msgid "Deny"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:443
+#: htdocs/luci-static/resources/view/frr/config.js:445
 #: htdocs/luci-static/resources/view/frr/status.js:241
 msgid "Description"
 msgstr ""
@@ -306,7 +306,7 @@ msgstr ""
 msgid "Description cannot start with \"!\""
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:530
+#: htdocs/luci-static/resources/view/frr/config.js:532
 msgid "Detect multiplier"
 msgstr ""
 
@@ -314,7 +314,7 @@ msgstr ""
 msgid "Diagnostic"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:292
+#: htdocs/luci-static/resources/view/frr/config.js:294
 msgid "Disable local TCP VTY ports (-P 0)"
 msgstr ""
 
@@ -323,32 +323,32 @@ msgstr ""
 msgid "Disabled"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:718
+#: htdocs/luci-static/resources/view/frr/config.js:720
 msgid "Discovery transport address"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:667
+#: htdocs/luci-static/resources/view/frr/config.js:669
 msgid "Distance"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:656
+#: htdocs/luci-static/resources/view/frr/config.js:658
 msgid "EIGRP"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:387
-#: htdocs/luci-static/resources/view/frr/config.js:454
+#: htdocs/luci-static/resources/view/frr/config.js:389
+#: htdocs/luci-static/resources/view/frr/config.js:456
 msgid "Enable BFD"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:399
+#: htdocs/luci-static/resources/view/frr/config.js:401
 msgid "Enable BGP"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:674
+#: htdocs/luci-static/resources/view/frr/config.js:676
 msgid "Enable Babel"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:657
+#: htdocs/luci-static/resources/view/frr/config.js:659
 msgid "Enable EIGRP"
 msgstr ""
 
@@ -356,81 +356,81 @@ msgstr ""
 msgid "Enable FRR"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:705
+#: htdocs/luci-static/resources/view/frr/config.js:707
 msgid "Enable IGMP"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:623
+#: htdocs/luci-static/resources/view/frr/config.js:625
 msgid "Enable IS-IS"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:715
+#: htdocs/luci-static/resources/view/frr/config.js:717
 msgid "Enable LDP"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:295
+#: htdocs/luci-static/resources/view/frr/config.js:297
 msgid "Enable NHRP daemon (nhrpd)"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:310
+#: htdocs/luci-static/resources/view/frr/config.js:312
 msgid "Enable OSPFv2"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:541
+#: htdocs/luci-static/resources/view/frr/config.js:543
 msgid "Enable OSPFv3"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:299
+#: htdocs/luci-static/resources/view/frr/config.js:301
 msgid "Enable OpenFabric daemon (fabricd)"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:704
+#: htdocs/luci-static/resources/view/frr/config.js:706
 msgid "Enable PIM"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:696
+#: htdocs/luci-static/resources/view/frr/config.js:698
 msgid "Enable PIM (IPv4)"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:709
+#: htdocs/luci-static/resources/view/frr/config.js:711
 msgid "Enable PIM (IPv6)"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:297
+#: htdocs/luci-static/resources/view/frr/config.js:299
 msgid "Enable Policy-Based Routing daemon (pbrd)"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:556
+#: htdocs/luci-static/resources/view/frr/config.js:558
 msgid "Enable RIP"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:602
+#: htdocs/luci-static/resources/view/frr/config.js:604
 msgid "Enable RIPng"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:742
+#: htdocs/luci-static/resources/view/frr/config.js:744
 msgid "Enable SR-TE (pathd)"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:729
+#: htdocs/luci-static/resources/view/frr/config.js:731
 msgid "Enable Segment Routing"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:536
-#: htdocs/luci-static/resources/view/frr/config.js:814
+#: htdocs/luci-static/resources/view/frr/config.js:538
+#: htdocs/luci-static/resources/view/frr/config.js:816
 #: htdocs/luci-static/resources/view/frr/status.js:173
 msgid "Enabled"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:771
+#: htdocs/luci-static/resources/view/frr/config.js:773
 msgid "Endpoint"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:761
+#: htdocs/luci-static/resources/view/frr/config.js:763
 msgid "Explicit null"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:321
+#: htdocs/luci-static/resources/view/frr/config.js:323
 msgid "External distance"
 msgstr ""
 
@@ -454,7 +454,7 @@ msgstr ""
 msgid "FRR Version"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:815
+#: htdocs/luci-static/resources/view/frr/config.js:817
 msgid "FRR configuration lines"
 msgstr ""
 
@@ -495,43 +495,43 @@ msgstr ""
 msgid "Filter prefix, protocol, next hop, interface…"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:581
-#: htdocs/luci-static/resources/view/frr/config.js:607
+#: htdocs/luci-static/resources/view/frr/config.js:583
+#: htdocs/luci-static/resources/view/frr/config.js:609
 msgid "Flush timer (s)"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:677
-#: htdocs/luci-static/resources/view/frr/config.js:680
+#: htdocs/luci-static/resources/view/frr/config.js:679
+#: htdocs/luci-static/resources/view/frr/config.js:682
 msgid "Format: ipv4|ipv6:protocol[:metric]"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:663
+#: htdocs/luci-static/resources/view/frr/config.js:665
 msgid "Format: protocol[:b,d,r,l,mtu[:route-map]]"
 msgstr ""
 
 #: htdocs/luci-static/resources/view/frr/config.js:93
-#: htdocs/luci-static/resources/view/frr/config.js:495
-#: htdocs/luci-static/resources/view/frr/config.js:500
-#: htdocs/luci-static/resources/view/frr/config.js:545
-#: htdocs/luci-static/resources/view/frr/config.js:566
-#: htdocs/luci-static/resources/view/frr/config.js:612
+#: htdocs/luci-static/resources/view/frr/config.js:497
+#: htdocs/luci-static/resources/view/frr/config.js:502
+#: htdocs/luci-static/resources/view/frr/config.js:547
+#: htdocs/luci-static/resources/view/frr/config.js:568
+#: htdocs/luci-static/resources/view/frr/config.js:614
 msgid "Format: protocol[:metric[:route-map]]"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:334
+#: htdocs/luci-static/resources/view/frr/config.js:336
 msgid "Format: protocol[:metric[:route-map]], e.g. connected or static:20"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:304
-#: htdocs/luci-static/resources/view/frr/config.js:391
-#: htdocs/luci-static/resources/view/frr/config.js:551
-#: htdocs/luci-static/resources/view/frr/config.js:618
-#: htdocs/luci-static/resources/view/frr/config.js:694
-#: htdocs/luci-static/resources/view/frr/config.js:724
+#: htdocs/luci-static/resources/view/frr/config.js:306
+#: htdocs/luci-static/resources/view/frr/config.js:393
+#: htdocs/luci-static/resources/view/frr/config.js:553
+#: htdocs/luci-static/resources/view/frr/config.js:620
+#: htdocs/luci-static/resources/view/frr/config.js:696
+#: htdocs/luci-static/resources/view/frr/config.js:726
 msgid "General"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:518
+#: htdocs/luci-static/resources/view/frr/config.js:520
 msgid "Generate AS-SET"
 msgstr ""
 
@@ -549,11 +549,11 @@ msgid ""
 "existing file will be backed up first)."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:413
+#: htdocs/luci-static/resources/view/frr/config.js:415
 msgid "Graceful restart"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:414
+#: htdocs/luci-static/resources/view/frr/config.js:416
 msgid "Graceful restart period (s)"
 msgstr ""
 
@@ -565,7 +565,7 @@ msgstr ""
 msgid "Hand-edited /etc/frr/frr.conf detected."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:410
+#: htdocs/luci-static/resources/view/frr/config.js:412
 msgid "Hold time (s)"
 msgstr ""
 
@@ -573,42 +573,42 @@ msgstr ""
 msgid "Hostname"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:394
+#: htdocs/luci-static/resources/view/frr/config.js:396
 #: htdocs/luci-static/resources/view/frr/status.js:221
 msgid "IPv4 Unicast"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:312
-#: htdocs/luci-static/resources/view/frr/config.js:404
+#: htdocs/luci-static/resources/view/frr/config.js:314
+#: htdocs/luci-static/resources/view/frr/config.js:406
 msgid "IPv4 router ID. Leave empty for automatic selection."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:395
+#: htdocs/luci-static/resources/view/frr/config.js:397
 #: htdocs/luci-static/resources/view/frr/status.js:221
 msgid "IPv6 Unicast"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:609
+#: htdocs/luci-static/resources/view/frr/config.js:611
 msgid "IPv6 networks"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:629
+#: htdocs/luci-static/resources/view/frr/config.js:631
 msgid "IS type"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:617
+#: htdocs/luci-static/resources/view/frr/config.js:619
 msgid "IS-IS"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:641
+#: htdocs/luci-static/resources/view/frr/config.js:643
 msgid "IS-IS Interfaces"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:456
+#: htdocs/luci-static/resources/view/frr/config.js:458
 msgid "Inbound prefix-list"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:460
+#: htdocs/luci-static/resources/view/frr/config.js:462
 msgid "Inbound route-map"
 msgstr ""
 
@@ -616,7 +616,7 @@ msgstr ""
 msgid "Incremental (frr-reload.py)"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:756
+#: htdocs/luci-static/resources/view/frr/config.js:758
 msgid "Index"
 msgstr ""
 
@@ -630,92 +630,92 @@ msgstr ""
 msgid "Installed"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:347
+#: htdocs/luci-static/resources/view/frr/config.js:349
 msgid "Integer or dotted IPv4, e.g. 0 or 0.0.0.0"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:318
+#: htdocs/luci-static/resources/view/frr/config.js:320
 msgid "Inter-area distance"
 msgstr ""
 
 #: htdocs/luci-static/resources/view/frr/config.js:238
-#: htdocs/luci-static/resources/view/frr/config.js:371
-#: htdocs/luci-static/resources/view/frr/config.js:529
-#: htdocs/luci-static/resources/view/frr/config.js:588
-#: htdocs/luci-static/resources/view/frr/config.js:645
-#: htdocs/luci-static/resources/view/frr/config.js:686
-#: htdocs/luci-static/resources/view/frr/config.js:703
-#: htdocs/luci-static/resources/view/frr/config.js:791
+#: htdocs/luci-static/resources/view/frr/config.js:373
+#: htdocs/luci-static/resources/view/frr/config.js:531
+#: htdocs/luci-static/resources/view/frr/config.js:590
+#: htdocs/luci-static/resources/view/frr/config.js:647
+#: htdocs/luci-static/resources/view/frr/config.js:688
+#: htdocs/luci-static/resources/view/frr/config.js:705
+#: htdocs/luci-static/resources/view/frr/config.js:793
 #: htdocs/luci-static/resources/view/frr/status.js:208
 #: htdocs/luci-static/resources/view/frr/status.js:268
 #: htdocs/luci-static/resources/view/frr/status.js:322
 msgid "Interface"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:687
+#: htdocs/luci-static/resources/view/frr/config.js:689
 msgid "Interface type"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:307
-#: htdocs/luci-static/resources/view/frr/config.js:553
-#: htdocs/luci-static/resources/view/frr/config.js:619
-#: htdocs/luci-static/resources/view/frr/config.js:675
-#: htdocs/luci-static/resources/view/frr/config.js:695
-#: htdocs/luci-static/resources/view/frr/config.js:720
+#: htdocs/luci-static/resources/view/frr/config.js:309
+#: htdocs/luci-static/resources/view/frr/config.js:555
+#: htdocs/luci-static/resources/view/frr/config.js:621
+#: htdocs/luci-static/resources/view/frr/config.js:677
+#: htdocs/luci-static/resources/view/frr/config.js:697
+#: htdocs/luci-static/resources/view/frr/config.js:722
 msgid "Interfaces"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:315
+#: htdocs/luci-static/resources/view/frr/config.js:317
 msgid "Intra-area distance"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:485
-#: htdocs/luci-static/resources/view/frr/config.js:516
-#: htdocs/luci-static/resources/view/frr/config.js:753
+#: htdocs/luci-static/resources/view/frr/config.js:487
+#: htdocs/luci-static/resources/view/frr/config.js:518
+#: htdocs/luci-static/resources/view/frr/config.js:755
 msgid "Invalid CIDR prefix"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:362
-#: htdocs/luci-static/resources/view/frr/config.js:493
-#: htdocs/luci-static/resources/view/frr/config.js:562
-#: htdocs/luci-static/resources/view/frr/config.js:661
+#: htdocs/luci-static/resources/view/frr/config.js:364
+#: htdocs/luci-static/resources/view/frr/config.js:495
+#: htdocs/luci-static/resources/view/frr/config.js:564
+#: htdocs/luci-static/resources/view/frr/config.js:663
 msgid "Invalid IPv4 CIDR"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:313
-#: htdocs/luci-static/resources/view/frr/config.js:355
-#: htdocs/luci-static/resources/view/frr/config.js:405
-#: htdocs/luci-static/resources/view/frr/config.js:543
-#: htdocs/luci-static/resources/view/frr/config.js:564
-#: htdocs/luci-static/resources/view/frr/config.js:698
-#: htdocs/luci-static/resources/view/frr/config.js:717
+#: htdocs/luci-static/resources/view/frr/config.js:315
+#: htdocs/luci-static/resources/view/frr/config.js:357
+#: htdocs/luci-static/resources/view/frr/config.js:407
+#: htdocs/luci-static/resources/view/frr/config.js:545
+#: htdocs/luci-static/resources/view/frr/config.js:566
+#: htdocs/luci-static/resources/view/frr/config.js:700
 #: htdocs/luci-static/resources/view/frr/config.js:719
-#: htdocs/luci-static/resources/view/frr/config.js:798
+#: htdocs/luci-static/resources/view/frr/config.js:721
+#: htdocs/luci-static/resources/view/frr/config.js:800
 msgid "Invalid IPv4 address"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:440
-#: htdocs/luci-static/resources/view/frr/config.js:526
+#: htdocs/luci-static/resources/view/frr/config.js:442
 #: htdocs/luci-static/resources/view/frr/config.js:528
-#: htdocs/luci-static/resources/view/frr/config.js:772
+#: htdocs/luci-static/resources/view/frr/config.js:530
+#: htdocs/luci-static/resources/view/frr/config.js:774
 msgid "Invalid IPv4/IPv6 address"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:498
-#: htdocs/luci-static/resources/view/frr/config.js:610
+#: htdocs/luci-static/resources/view/frr/config.js:500
+#: htdocs/luci-static/resources/view/frr/config.js:612
 msgid "Invalid IPv6 CIDR"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:711
+#: htdocs/luci-static/resources/view/frr/config.js:713
 msgid "Invalid IPv6 address"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:628
+#: htdocs/luci-static/resources/view/frr/config.js:630
 msgid "Invalid NET address"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:348
-#: htdocs/luci-static/resources/view/frr/config.js:365
+#: htdocs/luci-static/resources/view/frr/config.js:350
+#: htdocs/luci-static/resources/view/frr/config.js:367
 msgid "Invalid area ID"
 msgstr ""
 
@@ -729,11 +729,11 @@ msgid ""
 "only when you want LuCI to manage FRR configuration."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:407
+#: htdocs/luci-static/resources/view/frr/config.js:409
 msgid "Keepalive interval (s)"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:714
+#: htdocs/luci-static/resources/view/frr/config.js:716
 msgid "LDP"
 msgstr ""
 
@@ -741,7 +741,7 @@ msgstr ""
 msgid "Leave empty to use the system hostname."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:469
+#: htdocs/luci-static/resources/view/frr/config.js:471
 msgid "List name"
 msgstr ""
 
@@ -755,27 +755,27 @@ msgstr ""
 msgid "Local"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:400
+#: htdocs/luci-static/resources/view/frr/config.js:402
 msgid "Local AS number"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:448
+#: htdocs/luci-static/resources/view/frr/config.js:450
 msgid "Local IP address or interface name."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:527
+#: htdocs/luci-static/resources/view/frr/config.js:529
 msgid "Local address"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:736
+#: htdocs/luci-static/resources/view/frr/config.js:738
 msgid "Local block lower bound"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:738
+#: htdocs/luci-static/resources/view/frr/config.js:740
 msgid "Local block upper bound"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:424
+#: htdocs/luci-static/resources/view/frr/config.js:426
 msgid "Local distance"
 msgstr ""
 
@@ -789,8 +789,8 @@ msgid ""
 "the Configuration page."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:382
-#: htdocs/luci-static/resources/view/frr/config.js:593
+#: htdocs/luci-static/resources/view/frr/config.js:384
+#: htdocs/luci-static/resources/view/frr/config.js:595
 msgid "MD5"
 msgstr ""
 
@@ -820,7 +820,7 @@ msgid ""
 "Click below to back up existing files and switch to UCI management."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:489
+#: htdocs/luci-static/resources/view/frr/config.js:491
 msgid "Max prefix length (le)"
 msgstr ""
 
@@ -832,19 +832,19 @@ msgstr ""
 msgid "Maximum 80 characters"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:324
+#: htdocs/luci-static/resources/view/frr/config.js:326
 msgid "Maximum ECMP paths"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:575
+#: htdocs/luci-static/resources/view/frr/config.js:577
 msgid "Maximum paths"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:633
+#: htdocs/luci-static/resources/view/frr/config.js:635
 msgid "Metric style"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:487
+#: htdocs/luci-static/resources/view/frr/config.js:489
 msgid "Min prefix length (ge)"
 msgstr ""
 
@@ -856,7 +856,7 @@ msgstr ""
 msgid "Msg Rcvd / Sent"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:450
+#: htdocs/luci-static/resources/view/frr/config.js:452
 msgid "Must be an IP address or interface name"
 msgstr ""
 
@@ -864,22 +864,22 @@ msgstr ""
 msgid "Must be an integer between %d and %d"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:803
+#: htdocs/luci-static/resources/view/frr/config.js:805
 msgid ""
 "Must be the same on all routers of the group. Up to 1.1.0-r1 this setting "
 "had no effect and version 3 was used."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:626
+#: htdocs/luci-static/resources/view/frr/config.js:628
 msgid "NET address"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:352
+#: htdocs/luci-static/resources/view/frr/config.js:354
 msgid "NSSA"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:773
-#: htdocs/luci-static/resources/view/frr/config.js:783
+#: htdocs/luci-static/resources/view/frr/config.js:775
+#: htdocs/luci-static/resources/view/frr/config.js:785
 msgid "Name"
 msgstr ""
 
@@ -891,29 +891,29 @@ msgstr ""
 msgid "Neighbor ID"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:439
+#: htdocs/luci-static/resources/view/frr/config.js:441
 msgid "Neighbor address"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:392
+#: htdocs/luci-static/resources/view/frr/config.js:394
 msgid "Neighbors"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:361
+#: htdocs/luci-static/resources/view/frr/config.js:363
 msgid "Network CIDR"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:376
+#: htdocs/luci-static/resources/view/frr/config.js:378
 msgid "Network type"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:306
-#: htdocs/luci-static/resources/view/frr/config.js:561
-#: htdocs/luci-static/resources/view/frr/config.js:660
+#: htdocs/luci-static/resources/view/frr/config.js:308
+#: htdocs/luci-static/resources/view/frr/config.js:563
+#: htdocs/luci-static/resources/view/frr/config.js:662
 msgid "Networks"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:552
+#: htdocs/luci-static/resources/view/frr/config.js:554
 msgid "Networks & Redistribute"
 msgstr ""
 
@@ -938,7 +938,7 @@ msgstr ""
 msgid "No OSPFv2 neighbors."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:762
+#: htdocs/luci-static/resources/view/frr/config.js:764
 msgid "No PHP flag"
 msgstr ""
 
@@ -950,21 +950,21 @@ msgstr ""
 msgid "No routes matching filter."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:353
+#: htdocs/luci-static/resources/view/frr/config.js:355
 msgid "No summary (totally stubby)"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:740
+#: htdocs/luci-static/resources/view/frr/config.js:742
 msgid "Node MSD"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:380
-#: htdocs/luci-static/resources/view/frr/config.js:591
-#: htdocs/luci-static/resources/view/frr/config.js:744
+#: htdocs/luci-static/resources/view/frr/config.js:382
+#: htdocs/luci-static/resources/view/frr/config.js:593
+#: htdocs/luci-static/resources/view/frr/config.js:746
 msgid "None"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:350
+#: htdocs/luci-static/resources/view/frr/config.js:352
 msgid "Normal"
 msgstr ""
 
@@ -982,15 +982,15 @@ msgstr ""
 msgid "Notes"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:343
+#: htdocs/luci-static/resources/view/frr/config.js:345
 msgid "OSPF Areas"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:367
+#: htdocs/luci-static/resources/view/frr/config.js:369
 msgid "OSPF Interfaces"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:303
+#: htdocs/luci-static/resources/view/frr/config.js:305
 msgid "OSPFv2"
 msgstr ""
 
@@ -998,33 +998,33 @@ msgstr ""
 msgid "OSPFv2 Neighbors"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:540
+#: htdocs/luci-static/resources/view/frr/config.js:542
 msgid "OSPFv3"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:336
-#: htdocs/luci-static/resources/view/frr/config.js:568
-#: htdocs/luci-static/resources/view/frr/config.js:614
+#: htdocs/luci-static/resources/view/frr/config.js:338
+#: htdocs/luci-static/resources/view/frr/config.js:570
+#: htdocs/luci-static/resources/view/frr/config.js:616
 msgid "Originate default route"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:458
+#: htdocs/luci-static/resources/view/frr/config.js:460
 msgid "Outbound prefix-list"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:462
+#: htdocs/luci-static/resources/view/frr/config.js:464
 msgid "Outbound route-map"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:693
+#: htdocs/luci-static/resources/view/frr/config.js:695
 msgid "PIM"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:707
+#: htdocs/luci-static/resources/view/frr/config.js:709
 msgid "PIM (IPv6)"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:699
+#: htdocs/luci-static/resources/view/frr/config.js:701
 msgid "PIM Interfaces"
 msgstr ""
 
@@ -1040,12 +1040,12 @@ msgstr ""
 msgid "Package status"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:386
-#: htdocs/luci-static/resources/view/frr/config.js:589
+#: htdocs/luci-static/resources/view/frr/config.js:388
+#: htdocs/luci-static/resources/view/frr/config.js:591
 msgid "Passive interface"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:665
+#: htdocs/luci-static/resources/view/frr/config.js:667
 msgid "Passive interfaces"
 msgstr ""
 
@@ -1053,11 +1053,11 @@ msgstr ""
 msgid "Peer"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:525
+#: htdocs/luci-static/resources/view/frr/config.js:527
 msgid "Peer address"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:478
+#: htdocs/luci-static/resources/view/frr/config.js:480
 msgid "Permit"
 msgstr ""
 
@@ -1069,31 +1069,31 @@ msgstr ""
 msgid "Pfx Sent"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:592
+#: htdocs/luci-static/resources/view/frr/config.js:594
 msgid "Plain text"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:648
+#: htdocs/luci-static/resources/view/frr/config.js:650
 msgid "Point-to-point"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:806
+#: htdocs/luci-static/resources/view/frr/config.js:808
 msgid "Preempt"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:481
-#: htdocs/luci-static/resources/view/frr/config.js:752
+#: htdocs/luci-static/resources/view/frr/config.js:483
+#: htdocs/luci-static/resources/view/frr/config.js:754
 #: htdocs/luci-static/resources/view/frr/status.js:322
 msgid "Prefix"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:393
-#: htdocs/luci-static/resources/view/frr/config.js:465
+#: htdocs/luci-static/resources/view/frr/config.js:395
+#: htdocs/luci-static/resources/view/frr/config.js:467
 msgid "Prefix Lists"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:725
-#: htdocs/luci-static/resources/view/frr/config.js:748
+#: htdocs/luci-static/resources/view/frr/config.js:727
+#: htdocs/luci-static/resources/view/frr/config.js:750
 msgid "Prefix SID"
 msgstr ""
 
@@ -1105,13 +1105,13 @@ msgstr ""
 msgid "Previous"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:794
+#: htdocs/luci-static/resources/view/frr/config.js:796
 #: htdocs/luci-static/resources/view/frr/status.js:208
 msgid "Priority"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:624
-#: htdocs/luci-static/resources/view/frr/config.js:646
+#: htdocs/luci-static/resources/view/frr/config.js:626
+#: htdocs/luci-static/resources/view/frr/config.js:648
 msgid "Process tag"
 msgstr ""
 
@@ -1124,7 +1124,7 @@ msgstr ""
 msgid "Protocol Daemons"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:326
+#: htdocs/luci-static/resources/view/frr/config.js:328
 msgid "RFC 1583 compatibility"
 msgstr ""
 
@@ -1132,50 +1132,50 @@ msgstr ""
 msgid "RIB"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:550
+#: htdocs/luci-static/resources/view/frr/config.js:552
 msgid "RIP"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:584
+#: htdocs/luci-static/resources/view/frr/config.js:586
 msgid "RIP Interfaces"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:601
+#: htdocs/luci-static/resources/view/frr/config.js:603
 msgid "RIPng"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:697
+#: htdocs/luci-static/resources/view/frr/config.js:699
 msgid "RP address (IPv4)"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:710
+#: htdocs/luci-static/resources/view/frr/config.js:712
 msgid "RP address (IPv6)"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:811
+#: htdocs/luci-static/resources/view/frr/config.js:813
 msgid "Raw Config"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:534
+#: htdocs/luci-static/resources/view/frr/config.js:536
 msgid "Receive interval (ms)"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:293
+#: htdocs/luci-static/resources/view/frr/config.js:295
 msgid ""
 "Recommended. Disables 127.0.0.1:26xx telnet vty ports and uses local Unix "
 "sockets via vtysh only."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:333
-#: htdocs/luci-static/resources/view/frr/config.js:494
-#: htdocs/luci-static/resources/view/frr/config.js:499
-#: htdocs/luci-static/resources/view/frr/config.js:544
-#: htdocs/luci-static/resources/view/frr/config.js:565
-#: htdocs/luci-static/resources/view/frr/config.js:611
-#: htdocs/luci-static/resources/view/frr/config.js:620
-#: htdocs/luci-static/resources/view/frr/config.js:638
-#: htdocs/luci-static/resources/view/frr/config.js:662
-#: htdocs/luci-static/resources/view/frr/config.js:676
+#: htdocs/luci-static/resources/view/frr/config.js:335
+#: htdocs/luci-static/resources/view/frr/config.js:496
+#: htdocs/luci-static/resources/view/frr/config.js:501
+#: htdocs/luci-static/resources/view/frr/config.js:546
+#: htdocs/luci-static/resources/view/frr/config.js:567
+#: htdocs/luci-static/resources/view/frr/config.js:613
+#: htdocs/luci-static/resources/view/frr/config.js:622
+#: htdocs/luci-static/resources/view/frr/config.js:640
+#: htdocs/luci-static/resources/view/frr/config.js:664
+#: htdocs/luci-static/resources/view/frr/config.js:678
 msgid "Redistribute"
 msgstr ""
 
@@ -1183,40 +1183,40 @@ msgstr ""
 msgid "Refresh now"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:441
+#: htdocs/luci-static/resources/view/frr/config.js:443
 #: htdocs/luci-static/resources/view/frr/status.js:241
 msgid "Remote AS"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:401
+#: htdocs/luci-static/resources/view/frr/config.js:403
 msgid "Required for BGP configuration (1-4294967295)."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:542
+#: htdocs/luci-static/resources/view/frr/config.js:544
 msgid "Required for OSPFv3."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:387
-#: htdocs/luci-static/resources/view/frr/config.js:454
+#: htdocs/luci-static/resources/view/frr/config.js:389
+#: htdocs/luci-static/resources/view/frr/config.js:456
 msgid "Requires frr-bfdd."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:300
+#: htdocs/luci-static/resources/view/frr/config.js:302
 msgid "Requires frr-fabricd. Configure directives under Raw Config."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:296
+#: htdocs/luci-static/resources/view/frr/config.js:298
 msgid "Requires frr-nhrpd. Configure directives under Raw Config."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:298
+#: htdocs/luci-static/resources/view/frr/config.js:300
 msgid "Requires frr-pbrd. Configure directives under Raw Config."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:311
-#: htdocs/luci-static/resources/view/frr/config.js:403
-#: htdocs/luci-static/resources/view/frr/config.js:542
-#: htdocs/luci-static/resources/view/frr/config.js:716
+#: htdocs/luci-static/resources/view/frr/config.js:313
+#: htdocs/luci-static/resources/view/frr/config.js:405
+#: htdocs/luci-static/resources/view/frr/config.js:544
+#: htdocs/luci-static/resources/view/frr/config.js:718
 msgid "Router ID"
 msgstr ""
 
@@ -1229,39 +1229,39 @@ msgstr ""
 msgid "Running"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:754
+#: htdocs/luci-static/resources/view/frr/config.js:756
 msgid "SID type"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:757
+#: htdocs/luci-static/resources/view/frr/config.js:759
 msgid "SID value"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:327
+#: htdocs/luci-static/resources/view/frr/config.js:329
 msgid "SPF throttle delay (ms)"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:329
+#: htdocs/luci-static/resources/view/frr/config.js:331
 msgid "SPF throttle hold (ms)"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:331
+#: htdocs/luci-static/resources/view/frr/config.js:333
 msgid "SPF throttle max (ms)"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:765
+#: htdocs/luci-static/resources/view/frr/config.js:767
 msgid "SR-TE Policies"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:726
+#: htdocs/luci-static/resources/view/frr/config.js:728
 msgid "SR-TE Policy"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:730
+#: htdocs/luci-static/resources/view/frr/config.js:732
 msgid "SRGB lower bound"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:733
+#: htdocs/luci-static/resources/view/frr/config.js:735
 msgid "SRGB upper bound"
 msgstr ""
 
@@ -1277,20 +1277,20 @@ msgstr ""
 msgid "Secret is set (leave blank to keep)"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:727
-#: htdocs/luci-static/resources/view/frr/config.js:779
+#: htdocs/luci-static/resources/view/frr/config.js:729
+#: htdocs/luci-static/resources/view/frr/config.js:781
 msgid "Segment Lists"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:723
+#: htdocs/luci-static/resources/view/frr/config.js:725
 msgid "Segment Routing"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:785
+#: htdocs/luci-static/resources/view/frr/config.js:787
 msgid "Segment entries"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:475
+#: htdocs/luci-static/resources/view/frr/config.js:477
 msgid "Sequence"
 msgstr ""
 
@@ -1312,11 +1312,11 @@ msgstr ""
 msgid "Showing %d-%d of %d routes"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:808
+#: htdocs/luci-static/resources/view/frr/config.js:810
 msgid "Shutdown"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:381
+#: htdocs/luci-static/resources/view/frr/config.js:383
 msgid "Simple text"
 msgstr ""
 
@@ -1335,27 +1335,27 @@ msgstr ""
 msgid "Stopped"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:384
-#: htdocs/luci-static/resources/view/frr/config.js:446
-#: htdocs/luci-static/resources/view/frr/config.js:595
+#: htdocs/luci-static/resources/view/frr/config.js:386
+#: htdocs/luci-static/resources/view/frr/config.js:448
+#: htdocs/luci-static/resources/view/frr/config.js:597
 msgid ""
 "Stored in /etc/frr/luci-secrets.json (0600) and never returned to the "
 "browser."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:351
+#: htdocs/luci-static/resources/view/frr/config.js:353
 msgid "Stub"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:519
+#: htdocs/luci-static/resources/view/frr/config.js:521
 msgid "Summary only"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:445
+#: htdocs/luci-static/resources/view/frr/config.js:447
 msgid "TCP MD5 password"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:743
+#: htdocs/luci-static/resources/view/frr/config.js:745
 msgid "TED import"
 msgstr ""
 
@@ -1373,12 +1373,12 @@ msgid ""
 "manual.bak, disable manual mode, and generate FRR configuration from UCI."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:579
-#: htdocs/luci-static/resources/view/frr/config.js:605
+#: htdocs/luci-static/resources/view/frr/config.js:581
+#: htdocs/luci-static/resources/view/frr/config.js:607
 msgid "Timeout timer (s)"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:532
+#: htdocs/luci-static/resources/view/frr/config.js:534
 msgid "Transmit interval (ms)"
 msgstr ""
 
@@ -1398,11 +1398,11 @@ msgstr ""
 msgid "UCI management enabled. Previous config backed up to %s."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:536
+#: htdocs/luci-static/resources/view/frr/config.js:538
 msgid "Uncheck to shut down this BFD peer."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:563
+#: htdocs/luci-static/resources/view/frr/config.js:565
 msgid "Unicast neighbors"
 msgstr ""
 
@@ -1410,12 +1410,12 @@ msgstr ""
 msgid "Up / Down Time"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:448
+#: htdocs/luci-static/resources/view/frr/config.js:450
 msgid "Update source"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:577
-#: htdocs/luci-static/resources/view/frr/config.js:603
+#: htdocs/luci-static/resources/view/frr/config.js:579
+#: htdocs/luci-static/resources/view/frr/config.js:605
 msgid "Update timer (s)"
 msgstr ""
 
@@ -1424,11 +1424,11 @@ msgstr ""
 msgid "Uptime"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:792
+#: htdocs/luci-static/resources/view/frr/config.js:794
 msgid "VRID"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:788
+#: htdocs/luci-static/resources/view/frr/config.js:790
 msgid "VRRP"
 msgstr ""
 
@@ -1436,20 +1436,20 @@ msgstr ""
 msgid "Validation failed: %s"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:669
+#: htdocs/luci-static/resources/view/frr/config.js:671
 msgid "Variance"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:557
-#: htdocs/luci-static/resources/view/frr/config.js:802
+#: htdocs/luci-static/resources/view/frr/config.js:559
+#: htdocs/luci-static/resources/view/frr/config.js:804
 msgid "Version"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:797
+#: htdocs/luci-static/resources/view/frr/config.js:799
 msgid "Virtual IP"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:354
+#: htdocs/luci-static/resources/view/frr/config.js:356
 msgid "Virtual link peer router ID"
 msgstr ""
 
@@ -1457,43 +1457,43 @@ msgstr ""
 msgid "When disabled, all FRR daemons are stopped."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:689
+#: htdocs/luci-static/resources/view/frr/config.js:691
 msgid "Wired"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:690
+#: htdocs/luci-static/resources/view/frr/config.js:692
 msgid "Wireless"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:666
+#: htdocs/luci-static/resources/view/frr/config.js:668
 msgid "default (all interfaces)"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:361
+#: htdocs/luci-static/resources/view/frr/config.js:363
 msgid "e.g. 10.99.0.0/30"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:627
+#: htdocs/luci-static/resources/view/frr/config.js:629
 msgid "e.g. 49.0001.0000.0000.0001.00"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:418
+#: htdocs/luci-static/resources/view/frr/config.js:420
 msgid "eBGP distance"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:427
+#: htdocs/luci-static/resources/view/frr/config.js:429
 msgid "eBGP maximum paths"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:452
+#: htdocs/luci-static/resources/view/frr/config.js:454
 msgid "eBGP multihop TTL"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:421
+#: htdocs/luci-static/resources/view/frr/config.js:423
 msgid "iBGP distance"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/frr/config.js:430
+#: htdocs/luci-static/resources/view/frr/config.js:432
 msgid "iBGP maximum paths"
 msgstr ""
 
