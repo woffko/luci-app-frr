@@ -633,6 +633,13 @@ else
 	echo "  skip  ucode is not installed (set UCODE=/path/to/ucode)"
 fi
 
+echo "== M. Stored interfaces stay in the form when links are down =="
+want "form collects stored interfaces from UCI" "uci.sections('frr', null, function(sec) {" "$FORM"
+for opt in ifname interface interfaces passive_interface; do
+	want "form preserves stored $opt" "sec.$opt || []" "$FORM"
+done
+want "form preserves stored babel network interfaces" "sec['.type'] === 'babel' ? (sec.network || []) : []" "$FORM"
+
 echo
 printf 'Passed %d, Failed %d\n' "$pass" "$fail"
 [ -n "${KEEP:-}" ] && echo "Workdir kept at $BASE (KEEP=1)"

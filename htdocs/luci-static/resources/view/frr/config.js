@@ -230,9 +230,23 @@ return view.extend({
 
 	render: function(res) {
 		var self = this;
-		var devnames = (res[1] || []).slice().sort();
+		var devnames = (res[1] || []).slice();
 		var st = res[2] || {};
 		var secretMap = {};
+
+		uci.sections('frr', null, function(sec) {
+			[].concat(
+				sec.ifname || [],
+				sec.interface || [],
+				sec.interfaces || [],
+				sec.passive_interface || [],
+				sec['.type'] === 'babel' ? (sec.network || []) : []
+			).forEach(function(n) {
+				if (n && n !== 'default' && devnames.indexOf(n) < 0)
+					devnames.push(n);
+			});
+		});
+		devnames.sort();
 
 		function ifaceValue(section, optname, title, desc) {
 			var ov = free(section.option(form.ListValue, optname || 'ifname', title || _('Interface'), desc));
