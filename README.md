@@ -16,7 +16,8 @@ Compared with kunxiang1's 1.0.0, this fork adds these changes in 1.1.0.
   Status shows OSPFv2 neighbors, BGP sessions, BFD peers and searchable routes.
 - You can select BGP prefix lists, use route maps for IPv6 neighbors
   and request BFD for BGP neighbors and OSPFv2 interfaces. The generator
-  uses FRR syntax for BFD peers and the OSPFv3 router ID.
+  uses FRR syntax for BFD peers, the OSPFv3 router ID, BGP graceful restart,
+  PIM rendezvous points, RIP equal paths and IS-IS redistribution.
 - Manual files stay in place until you take over. The app backs them up
   and restores the last working configuration if FRR rejects a change
   or fails to start.
@@ -66,16 +67,26 @@ The LuCI app also runs in [luci-rs](https://github.com/woffko/luci-rs), an alter
 ## Update from 1.1.0-r1
 
 The update itself does not change the running FRR. Some settings had no
-effect in 1.1.0-r1 and take effect with the next apply. Open **Network →
-FRR Routing → Configuration** and check the points below. Then press
-**Save & Apply**. If you changed nothing and the page shows a warning with
-**Apply again**, press that button instead.
+effect in 1.1.0-r1 or were refused by FRR. They take effect with the next
+apply. Open **Network → FRR Routing → Configuration** and check the points
+below. Then press **Save & Apply**. If you changed nothing and the page
+shows a warning with **Apply again**, press that button instead.
 
 - **Passwords.** A password entered in 1.1.0-r1 did not reach FRR if the
   BGP neighbor or the OSPF or RIP interface was added in the form. FRR
   runs without it and the field now shows **Not set**. Enter the password
   again and set it on the other router at the same time. The connection
   fails while only one side uses it.
+- **Raw Config.** Each save in 1.1.0-r1 kept only the first of several
+  equal lines in a block. A `permit` entry of a route map that lost its
+  `match` line accepts every route, and interface blocks can lose commands.
+  Compare each block with a backup and add the missing lines. A new line
+  goes to the end of the list, so drag it to its place.
+- **Interfaces.** Each save in 1.1.0-r1 also removed interfaces that did
+  not exist at that moment, such as a PPPoE link or a tunnel that was down.
+  The entry then has no effect, and OSPF, for example, may run there without
+  authentication. A BFD peer stays active without its interface. Select the
+  missing interfaces again, also in the lists of Babel, EIGRP and LDP.
 - **BGP neighbors.** A neighbor saved with 1.1.0-r1 may show **Activate in
   address-family** as off. Switch it on, otherwise no routes are exchanged.
 - **VRRP.** 1.1.0-r1 always used version 3. A group set to version 2
@@ -85,6 +96,21 @@ FRR Routing → Configuration** and check the points below. Then press
   milliseconds. Check the value. 1.1.0-r1 also ignored a cleared
   **Preempt** switch, which now shows as on. Clear it again if you do not
   want preemption.
+- **Settings that FRR refused.** 1.1.0-r1 could not apply anything while
+  an enabled protocol had one of these settings: BGP graceful restart, a PIM
+  RP address, **Maximum paths** for RIP, **Distance** for EIGRP, IS-IS
+  redistribution or the IS-IS metric style **Both**. FRR may still run older
+  settings then. The next apply brings in everything saved since, so read
+  **Preview generated config** on **Status** first. If BGP graceful restart
+  is already switched on, this apply also resets all BGP sessions once. Each
+  later change of that switch does the same. The EIGRP distance is now
+  ignored.
+- **EIGRP and RIP.** The EIGRP **AS number** must be a number from 1 to
+  65535 and **Maximum paths** for RIP at most 16. While the protocol is on,
+  another value stops the apply. So does an EIGRP redistribution entry with
+  a single metric or a route map. The choice **default (all
+  interfaces)** for EIGRP passive interfaces never had an effect and is
+  gone. Select the interfaces one by one.
 - **Global.** Saving the form in 1.1.0-r1 could set **Log level** to
   `errors` and switch **Manual configuration mode** off. Check both.
 
@@ -132,15 +158,15 @@ Check the generated file and verify routing on both ends.
 | Global | Service, host name, log level and local TCP consoles. |
 | OSPFv2 | Router ID, normal, stub and NSSA areas, virtual links, networks, redistribution, default route, timers, distances and equal paths. Set cost, priority, network type, passive mode, plain or MD5 authentication and BFD per interface. |
 | OSPFv3 | Router ID, redistribution and default route. Add interfaces and areas in Raw Config before expecting neighbors. |
-| BGP | IPv4 and IPv6 neighbor fields, MD5, source, multihop, BFD, prefix lists and route maps in each direction. Networks, redistribution, aggregates, timers, distances and equal paths. Prefix lists require BGP enabled with an AS number. Define the route maps in Raw Config. |
+| BGP | IPv4 and IPv6 neighbor fields, MD5, source, multihop, BFD, prefix lists and route maps in each direction. Networks, redistribution, aggregates, timers, graceful restart, distances and equal paths. Prefix lists require BGP enabled with an AS number. Define the route maps in Raw Config. |
 | BFD | Peer address, interface and timers. Using BFD for a neighbor or interface also starts `bfdd` when installed. |
-| RIP | Version, networks, neighbors, passive interfaces, plain or MD5 authentication, timers, distance, redistribution and default route. |
+| RIP | Version, networks, neighbors, passive interfaces, plain or MD5 authentication, timers, distance, up to 16 equal paths, redistribution and default route. |
 | RIPng | Networks, timers, redistribution and default route. |
-| IS-IS | NET, level, metric style, redistribution, circuit type and point-to-point links. |
-| EIGRP | Networks, passive interfaces, redistribution, distance and variance. |
+| IS-IS | NET, level, metric style, redistribution, circuit type and point-to-point links. Redistribution is written for IPv4, IPv6 or both, depending on the source, and for the levels selected under **IS type**. |
+| EIGRP | AS number from 1 to 65535, networks, passive interfaces, redistribution and variance. A redistribution entry has either no metric or all five numbers: bandwidth, delay, reliability, load and MTU. It cannot use a route map. |
 | Babel | Wired and wireless interfaces and redistribution. |
-| IPv4 PIM | PIM and IGMP per interface. |
-| IPv6 PIM | Turns the daemon on. The form has no interface fields. Add interfaces with `ipv6 pim` and `ipv6 mld` in Raw Config. |
+| IPv4 PIM | PIM and IGMP per interface, one static rendezvous point (RP) for all groups. |
+| IPv6 PIM | Turns the daemon on and sets one static RP. The form has no interface fields. Add interfaces with `ipv6 pim` and `ipv6 mld` in Raw Config. |
 | LDP | Router ID and transport address. Interfaces are written only with a transport address. |
 | Segment routing | IS-IS label ranges and prefix SIDs. Traffic engineering policies with segment lists require `pathd`. |
 | VRRP | Interface, ID, priority, one IPv4 address, interval in milliseconds, version 2 or 3 and preemption. All routers of a group need the same version. With version 2 set the interval in whole seconds, the same on all routers. |
@@ -150,11 +176,11 @@ Check the generated file and verify routing on both ends.
 blocks you can switch on and off. Use it for static routes too.
 
 For [VRRP](https://docs.frrouting.org/en/latest/vrrp.html), install
-`frr-vrrpd` and create a macvlan device in bridge mode with the virtual
-MAC and shared address on each participating interface. Neither FRR nor
-this app creates this device, and VRRP does not work without it. VRRP
-moves the address. To share settings and DHCP leases between two routers,
-see the separate
+`frr-vrrpd` and `kmod-macvlan`, and create a macvlan device in bridge mode
+with the virtual MAC and shared address on each participating interface.
+Neither FRR nor this app creates this device, and VRRP does not work
+without it. VRRP moves the address. To share settings and DHCP leases
+between two routers, see the separate
 [ha-cluster package](https://github.com/woffko/openwrt-ha-feed). It is outside OpenWrt and optional here.
 
 ## Configuration files and passwords
@@ -175,8 +201,9 @@ see the separate
 - Read and write permissions are separate. By default `-P 0` closes the
   local TCP consoles. `vtysh` uses Unix sockets. Check any tools that
   depend on the TCP ports before migrating.
-- If you edit UCI on the command line, one invalid list item can be left
-  out together with everything after it. Check the preview. The router runs
+- If you edit UCI on the command line, check the preview. An invalid
+  redistribution entry of IS-IS or EIGRP stops the apply. In other lists an
+  invalid item can be left out together with everything after it. The router runs
   `vtysh -C -f` before replacing the file in one operation.
 - With `frr-pythontools`, `frr-reload.py` can apply changed lines.
   Without it FRR restarts. Disabling a protocol or changing daemon
