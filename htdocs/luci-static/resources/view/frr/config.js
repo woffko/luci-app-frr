@@ -589,7 +589,7 @@ return view.extend({
 		o = free(s.taboption('advanced', form.Value, 'default_metric', _('Default metric')));
 		o.validate = intRange(1, 16);
 		o = free(s.taboption('advanced', form.Value, 'maxpath', _('Maximum paths')));
-		o.validate = intRange(1, 64);
+		o.validate = intRange(1, 16);
 		o = free(s.taboption('advanced', form.Value, 'update_timer', _('Update timer (s)')));
 		o.validate = intRange(1, 65535);
 		o = free(s.taboption('advanced', form.Value, 'timeout_timer', _('Timeout timer (s)')));

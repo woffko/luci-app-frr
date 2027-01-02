@@ -690,6 +690,28 @@ want    "PIM static RP uses rp command"    " rp 10.99.0.1" "$BASE/stdout.txt"
 want    "PIMv6 static RP uses rp command"  " rp fd99::1"   "$BASE/stdout.txt"
 wantnot "legacy rp-address command omitted" " rp-address " "$BASE/stdout.txt"
 
+echo "== Q. RIP allow-ecmp syntax and 1-16 bound =="
+cat > "$BASE/q_rip.db" <<'EOF'
+frr.global=frr
+frr.global.enabled='1'
+frr.global.manual='0'
+frr.rip=rip
+frr.rip.enabled='1'
+frr.rip.maxpath='4'
+EOF
+gen "$BASE/q_rip.db" --stdout || bad "RIP allow-ecmp 4 export failed"
+want    "RIP emits allow-ecmp 4"            " allow-ecmp 4"    "$BASE/stdout.txt"
+wantnot "RIP omits invalid maximum-paths"   " maximum-paths "  "$BASE/stdout.txt"
+sed "s/'4'/'16'/" "$BASE/q_rip.db" > "$BASE/q_rip16.db"
+if gen "$BASE/q_rip16.db" --stdout; then ok "RIP accepts maxpath 16"; else bad "RIP refused maxpath 16"; fi
+sed "s/'4'/'17'/" "$BASE/q_rip.db" > "$BASE/q_rip17.db"
+if gen "$BASE/q_rip17.db" --stdout; then bad "RIP accepted maxpath 17"; else ok "RIP rejected maxpath 17"; fi
+if sed -n "/'rip', 'rip'/,/'ripng'/p" "$FORM" | grep -A1 "'maxpath'" | grep -q "intRange(1, 16)"; then
+	ok "form bounds RIP maxpath to 1-16"
+else
+	bad "form RIP maxpath is not intRange(1, 16)"
+fi
+
 echo
 printf 'Passed %d, Failed %d\n' "$pass" "$fail"
 [ -n "${KEEP:-}" ] && echo "Workdir kept at $BASE (KEEP=1)"

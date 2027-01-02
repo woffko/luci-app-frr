@@ -763,8 +763,8 @@ gen_rip() {
 	if [ "$p" = "rip" ]; then
 		mp=$(g rip.maxpath)
 		if [ -n "$mp" ]; then
-			req_uint "rip.maxpath" "$mp" 1 64
-			echo " maximum-paths $mp"
+			req_uint "rip.maxpath" "$mp" 1 16
+			echo " allow-ecmp $mp"
 		fi
 	fi
 	gl_lines "$p.network" | while IFS= read -r e; do
