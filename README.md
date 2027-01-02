@@ -20,8 +20,9 @@ Compared with kunxiang1's 1.0.0, this fork adds these changes in 1.1.0.
 - Manual files stay in place until you take over. The app backs them up
   and restores the last working configuration if FRR rejects a change
   or fails to start.
-- New passwords have separate storage. The page can run only a fixed set
-  of commands and local TCP consoles are off by default.
+- Passwords entered in the form are kept in a separate file and are never
+  sent back to the browser. The page can run only a fixed set of commands
+  and local TCP consoles are off by default.
 
 Existing UCI settings still work. Old passwords stay readable in
 `/etc/config/frr` until entered again, even if the page shows **Not set**.
@@ -44,8 +45,8 @@ git clone https://github.com/woffko/luci-app-frr.git package/luci-app-frr
 make package/luci-app-frr/compile
 ```
 
-Copy the APK from `bin/packages/` to the router. Run the following in
-the directory containing your build.
+Copy the APK from `bin/packages/` to the router. On the router, run the
+following in the directory that holds the APK.
 
 This example installs the core packages, OSPFv2 (`frr-ospfd`), BGP
 (`frr-bgpd`) and BFD (`frr-bfdd`). With the optional `frr-pythontools`
@@ -80,7 +81,7 @@ See the FRR version and service state, who manages the files and whether
 changes use reload or restart. The daemon table shows installed, enabled
 and running daemons and missing required fields. OSPFv2 neighbors, BGP
 sessions and BFD peers refresh every five seconds. Filter IPv4 or IPv6
-routes and page through 100 rows at a time, up to 500 per request.
+routes and page through them, 100 rows at a time.
 A multipath route shows only the first next hop.
 
 ## Protocol settings
@@ -106,6 +107,7 @@ as off. Switch it on and save, otherwise no routes are exchanged.
 | EIGRP | Networks, passive interfaces, redistribution, distance and variance. |
 | Babel | Wired and wireless interfaces and redistribution. |
 | IPv4 PIM | PIM and IGMP per interface. |
+| IPv6 PIM | Turns the daemon on. The form has no interface fields. Add interfaces with `ipv6 pim` and `ipv6 mld` in Raw Config. |
 | LDP | Router ID and transport address. Interfaces are written only with a transport address. |
 | Segment routing | IS-IS label ranges and prefix SIDs. Traffic engineering policies with segment lists require `pathd`. |
 | VRRP | Interface, ID, priority, one IPv4 address, interval, version 2 or 3 and preemption. |
@@ -115,9 +117,11 @@ as off. Switch it on and save, otherwise no routes are exchanged.
 blocks you can switch on and off. Use it for static routes too.
 
 For [VRRP](https://docs.frrouting.org/en/latest/vrrp.html), install
-`frr-vrrpd` and create a macvlan device with the virtual MAC and shared
-address on each participating interface yourself. VRRP moves the address.
-To share settings and DHCP leases between two routers, see the separate
+`frr-vrrpd` and create a macvlan device in bridge mode with the virtual
+MAC and shared address on each participating interface. Neither FRR nor
+this app creates this device, and VRRP does not work without it. VRRP
+moves the address. To share settings and DHCP leases between two routers,
+see the separate
 [ha-cluster package](https://github.com/woffko/openwrt-ha-feed). It is outside OpenWrt and optional here.
 
 ## Configuration files and passwords
@@ -149,8 +153,10 @@ frr-uci-export --preview
 
 `--check` exits with 0 when the installed `frr.conf` and `daemons` match
 what the saved settings would generate. `--validate` runs the syntax check.
-Prefer `--preview` to `--stdout`, which prints passwords. `--adopt` replaces
-manual files under the same conditions as the button.
+Prefer `--preview` to `--stdout`, which prints passwords. Without an option
+the command checks and applies the saved settings. In manual mode it leaves
+the files alone. `--adopt` replaces manual files under the same conditions
+as the button.
 
 ## Testing
 
