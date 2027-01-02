@@ -76,7 +76,7 @@ var REDIST_SRC = {
 	rip:   'babel bgp connected eigrp isis kernel local nhrp openfabric ospf static table',
 	ripng: 'babel bgp connected isis kernel local nhrp openfabric ospf6 static table table-direct',
 	eigrp: 'babel bgp connected isis kernel local nhrp openfabric ospf rip static table',
-	isis:  'babel bgp connected eigrp kernel local nhrp openfabric ospf ospf6 rip ripng static table table-direct'
+	isis:  'babel bgp connected eigrp kernel local nhrp openfabric ospf ospf6 rip ripng static'
 };
 var REDIST_UNION = 'babel bgp connected eigrp isis kernel local nhrp openfabric ospf ospf6 ' +
 	'rip ripng static table table-direct';
@@ -102,6 +102,11 @@ function redistValidator(proto) {
 			return re.test(val) || _('Format: protocol[:b,d,r,l,mtu]');
 		return re.test(val) || _('Format: protocol[:metric[:route-map]]');
 	};
+}
+
+/* A stored value that was allowed before must not block saving. */
+function keepStored(check) {
+	return function(sid, val) { return val === uci.get('frr', sid, this.option) || check.call(this, sid, val); };
 }
 
 function free(o) { o.optional = true; return o; }
@@ -599,7 +604,7 @@ return view.extend({
 		o = free(s.taboption('advanced', form.Value, 'default_metric', _('Default metric')));
 		o.validate = intRange(1, 16);
 		o = free(s.taboption('advanced', form.Value, 'maxpath', _('Maximum paths')));
-		o.validate = intRange(1, 16);
+		o.validate = keepStored(intRange(1, 16));
 		o = free(s.taboption('advanced', form.Value, 'update_timer', _('Update timer (s)')));
 		o.validate = intRange(1, 65535);
 		o = free(s.taboption('advanced', form.Value, 'timeout_timer', _('Timeout timer (s)')));
@@ -694,7 +699,7 @@ return view.extend({
 		s = m.section(form.NamedSection, 'eigrp', 'eigrp', _('EIGRP'));
 		o = s.option(form.Flag, 'enabled', _('Enable EIGRP'));
 		o = free(s.option(form.Value, 'name', _('AS number')));
-		o.validate = intRange(1, 65535);
+		o.validate = keepStored(intRange(1, 65535));
 		o = free(s.option(form.DynamicList, 'network', _('Networks')));
 		o.validate = function(sid, val) { return val === '' || v4c(val) || _('Invalid IPv4 CIDR'); };
 		o = free(s.option(form.DynamicList, 'redistribute', _('Redistribute'),
@@ -850,6 +855,14 @@ return view.extend({
 		o = free(s.option(form.DynamicList, 'lines', _('FRR configuration lines'),
 			_('Additional raw vtysh lines (such as route-maps, NHRP, PBR, or OpenFabric). Validated with vtysh -C before applying.')));
 		o.allowduplicates = true;
+		// LuCI drops text still in the input box if the list has the same line
+		o.formvalue = function(sid) {
+			var v = form.DynamicList.prototype.formvalue.call(this, sid), el = this.getUIElement(sid);
+			var inp = el && el.node.querySelector('.add-item > input[type="text"]');
+			if (inp && /\S/.test(inp.value) && v.length === el.node.querySelectorAll('.item').length)
+				v.push(inp.value);
+			return v;
+		};
 
 		/* A failed apply reports back only if it ends before LuCI reloads the page. */
 		if (st.installed && !st.manual && !st.manual_file_detected && st.uci_in_sync === false) {

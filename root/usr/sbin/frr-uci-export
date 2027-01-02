@@ -921,7 +921,7 @@ redir_isis() {
 	_ri_entry="$1"
 	_ri_levels="$2"
 	req_single_line "isis.redistribute" "$_ri_entry"
-	printf '%s\n' "$_ri_entry" | grep -qE '^(babel|bgp|connected|eigrp|kernel|local|nhrp|openfabric|ospf|ospf6|rip|ripng|static|table|table-direct)(:[0-9]{1,10}(:[A-Za-z0-9_.-]+)?)?$' || \
+	printf '%s\n' "$_ri_entry" | grep -qE '^(babel|bgp|connected|eigrp|kernel|local|nhrp|openfabric|ospf|ospf6|rip|ripng|static)(:[0-9]{1,10}(:[A-Za-z0-9_.-]+)?)?$' || \
 		die "Validation error: isis.redistribute has invalid format"
 	_ri_proto=${_ri_entry%%:*}
 	_ri_rest=${_ri_entry#*:}
@@ -930,8 +930,8 @@ redir_isis() {
 		_ri_rmap=
 	else
 		_ri_metric=${_ri_rest%%:*}
-		_ri_rmap=${_ri_rest#*:}
-		[ "$_ri_rmap" = "$_ri_metric" ] && _ri_rmap=
+		_ri_rmap=${_ri_rest#"$_ri_metric"}
+		_ri_rmap=${_ri_rmap#:}
 	fi
 	case "$_ri_proto" in
 		ripng|ospf6) _ri_afs="ipv6" ;;
@@ -1052,13 +1052,18 @@ gen_pim() {
 	p="$1"
 	echo "!"
 	echo "router $p"
+	# FRR refuses a second RP for the same range, but vtysh -C does not notice it
+	[ "$(gl_lines "$p.rp_address" | wc -l)" -le 1 ] || \
+		die "Validation error: $p.rp_address must be a single address, since it covers all multicast groups"
+	# With the range, as FRR shows it. Otherwise each reload removes the RP and adds it again.
 	gl_lines "$p.rp_address" | while IFS= read -r e; do
 		if [ "$p" = "pim" ]; then
 			req_ipv4 "pim.rp_address" "$e"
+			echo " rp $e 224.0.0.0/4"
 		else
 			req_ipv6 "pim6.rp_address" "$e"
+			echo " rp $e ff00::/8"
 		fi
-		echo " rp $e"
 	done
 }
 

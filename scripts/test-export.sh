@@ -669,7 +669,7 @@ frr.bgp.gr='1'
 frr.bgp.gr_period='120'
 EOF
 gen "$BASE/o_gr.db" --stdout || bad "BGP graceful restart export failed"
-want    "BGP graceful-restart emitted"              " bgp graceful-restart"                  "$BASE/stdout.txt"
+if grep -qxF " bgp graceful-restart" "$BASE/stdout.txt"; then ok "BGP graceful-restart emitted"; else bad "BGP graceful-restart line missing"; fi
 want    "BGP graceful-restart restart-time emitted" " bgp graceful-restart restart-time 120" "$BASE/stdout.txt"
 wantnot "legacy graceful-restart period omitted"    " graceful-restart period"               "$BASE/stdout.txt"
 
@@ -686,8 +686,8 @@ frr.pim6.enabled='1'
 frr.pim6.rp_address='fd99::1'
 EOF
 gen "$BASE/p_pim.db" --stdout || bad "PIM/PIM6 RP export failed"
-want    "PIM static RP uses rp command"    " rp 10.99.0.1" "$BASE/stdout.txt"
-want    "PIMv6 static RP uses rp command"  " rp fd99::1"   "$BASE/stdout.txt"
+want    "PIM static RP uses rp command"    " rp 10.99.0.1 224.0.0.0/4" "$BASE/stdout.txt"
+want    "PIMv6 static RP uses rp command"  " rp fd99::1 ff00::/8" "$BASE/stdout.txt"
 wantnot "legacy rp-address command omitted" " rp-address " "$BASE/stdout.txt"
 
 echo "== Q. RIP allow-ecmp syntax and 1-16 bound =="
@@ -804,8 +804,19 @@ want "level-1-2 emits connected ipv4 level-2" " redistribute ipv4 connected leve
 want "level-1-2 emits connected ipv6 level-1" " redistribute ipv6 connected level-1" "$BASE/stdout.txt"
 want "level-1-2 emits connected ipv6 level-2" " redistribute ipv6 connected level-2" "$BASE/stdout.txt"
 
+sed "s/is_type='level-2'/is_type='level-1'/" "$BASE/s_isis.db" > "$BASE/s_isis1.db"
+gen "$BASE/s_isis1.db" --stdout || bad "IS-IS level-1 export failed"
+want    "level-1 emits connected ipv4 level-1" " redistribute ipv4 connected level-1" "$BASE/stdout.txt"
+if grep "^ redistribute" "$BASE/stdout.txt" | grep -q "level-2"; then bad "level-1 emits level-2 redistribution"; else ok "level-1 emits no level-2 redistribution"; fi
+
+sed "/^frr.isis.is_type=/d" "$BASE/s_isis.db" > "$BASE/s_isis0.db"
+gen "$BASE/s_isis0.db" --stdout || bad "IS-IS export without is_type failed"
+want "missing is_type emits level-1" " redistribute ipv4 connected level-1" "$BASE/stdout.txt"
+want "missing is_type emits level-2" " redistribute ipv4 connected level-2" "$BASE/stdout.txt"
+
 sed "s/is_type='level-2'/is_type='level-2-only'/; s/metric_style='both'/metric_style='transition'/; s/circuit_type='level-2'/circuit_type='level-2-only'/" "$BASE/s_isis.db" > "$BASE/s_isis_frrvals.db"
 if gen "$BASE/s_isis_frrvals.db" --stdout; then ok "stored FRR values level-2-only and transition accepted"; else bad "refused level-2-only/transition"; fi
+wantnot "level-2-only does not emit level-1" " level-1" "$BASE/stdout.txt"
 
 sed "s/frr.isis.redistribute=.*/frr.isis.redistribute='isis'/" "$BASE/s_isis.db" > "$BASE/s_isis_bad.db"
 if gen "$BASE/s_isis_bad.db" --stdout; then bad "accepted isis redistributing isis"; else ok "rejected isis redistributing isis"; fi
