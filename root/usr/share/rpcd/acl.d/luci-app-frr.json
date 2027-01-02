@@ -22,8 +22,7 @@
 				"luci.frr": [
 					"apply",
 					"adopt_manual",
-					"set_secret",
-					"clear_secret"
+					"set_secret"
 				]
 			}
 		}

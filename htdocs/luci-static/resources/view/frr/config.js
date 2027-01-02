@@ -61,11 +61,14 @@ function validDesc(sid, val) {
 	return true;
 }
 
-function validSecret(sid, val) {
-	if (val === '') return true;
-	if (/[\x00-\x20\x7f]/.test(val)) return _('Secret cannot contain whitespace or control characters');
-	if (val.length > 128) return _('Maximum 128 characters');
-	return true;
+function validSecret(maxLength) {
+	return function(sid, val) {
+		if (val === '') return true;
+		if (/[\x00-\x20\x7f]/.test(val)) return _('Secret cannot contain whitespace or control characters');
+		var max = maxLength.call(this, sid);
+		if (new Blob([ val ]).size > max) return _('Maximum %d characters').format(max);
+		return true;
+	};
 }
 
 var REDIST_SRC = {
@@ -107,11 +110,24 @@ function addActiveNeighbor(ev, name) {
 	return map.save(function() { map.data.set(conf, map.data.add(conf, type, name), 'activate', '1'); }, true);
 }
 
-/* Write-only secret field: never fetches or displays existing secrets in the browser. */
-function addSecretField(section, prefix, uciOpt, title, desc, secretMap, dependsList) {
+/* Write-only secret field: never fetches or displays existing secrets in the browser.
+ *
+ * The option <uciOpt>_ref holds the random ID of the secret in the store. A new
+ * secret gets a new ID, so it is staged, applied and reverted together with the
+ * other changes, and it goes with its section. The backend deletes secrets that
+ * are no longer in use once the changes are applied. */
+function addSecretField(section, prefix, uciOpt, title, desc, secretMap, dependsList, maxLength) {
+	var refOpt = uciOpt + '_ref';
+
+	/* Is there an entry 1.1.0-r1 saved under the section ID? It is in use only if
+	 * the section has a name of its own, and the reference "none" switches it off. */
+	function oldEntry(section_id) {
+		return secretMap[prefix + ':' + section_id] && !(uci.get('frr', section_id) || {})['.anonymous'];
+	}
+
 	var o = freeKeep(section.option(form.Value, '_sec_' + uciOpt, title, desc));
 	o.password = true;
-	o.validate = validSecret;
+	o.validate = validSecret(maxLength);
 	if (dependsList) {
 		dependsList.forEach(function(dep) { o.depends(dep[0], dep[1]); });
 	}
@@ -119,20 +135,30 @@ function addSecretField(section, prefix, uciOpt, title, desc, secretMap, depends
 		return '';
 	};
 	o.renderWidget = function(section_id, option_index, cfgvalue) {
-		var isSet = !!secretMap[prefix + ':' + section_id];
-		this.placeholder = isSet
-			? _('Secret is set (leave blank to keep)')
-			: _('Not set');
+		var ref = uci.get('frr', section_id, refOpt);
+		if (ref === 'none')
+			this.placeholder = _('Not set');
+		else if (ref && !secretMap[ref] && !secretMap.unread)
+			this.placeholder = _('Saved secret is missing, enter it again');
+		else if (ref || oldEntry(section_id) || uci.get('frr', section_id, uciOpt))
+			this.placeholder = _('Secret is set (leave blank to keep)');
+		else
+			this.placeholder = _('Not set');
 		return form.Value.prototype.renderWidget.call(this, section_id, option_index, '');
 	};
 	o.write = function(section_id, formvalue) {
 		if (!formvalue)
 			return;
-		uci.unset('frr', section_id, uciOpt);
-		return api.setSecret(prefix + ':' + section_id, formvalue).then(function(res) {
-			if (!res || !res.ok)
-				throw new Error((res && res.error) || _('Failed to save secret'));
-			secretMap[prefix + ':' + section_id] = true;
+		section.map.afterParse.push(function() {
+			return api.setSecret(formvalue).then(function(res) {
+				if (!res || !res.ok)
+					throw new Error((res && res.error) || _('Failed to save secret'));
+				return function() {
+					secretMap[res.id] = true;
+					uci.set('frr', section_id, refOpt, res.id);
+					uci.unset('frr', section_id, uciOpt);
+				};
+			});
 		});
 	};
 	o.remove = function() {
@@ -145,10 +171,15 @@ function addSecretField(section, prefix, uciOpt, title, desc, secretMap, depends
 	}
 	clr.cfgvalue = function() { return '0'; };
 	clr.write = function(section_id, formvalue) {
-		if (formvalue === '1') {
-			uci.unset('frr', section_id, uciOpt);
-			return api.clearSecret(prefix + ':' + section_id).then(function() {
-				delete secretMap[prefix + ':' + section_id];
+		if (formvalue === '1' && !o.formvalue(section_id)) {
+			section.map.afterParse.push(function() {
+				return function() {
+					if (oldEntry(section_id))
+						uci.set('frr', section_id, refOpt, 'none');
+					else
+						uci.unset('frr', section_id, refOpt);
+					uci.unset('frr', section_id, uciOpt);
+				};
 			});
 		}
 	};
@@ -162,8 +193,7 @@ return view.extend({
 		return Promise.all([
 			uci.load('frr'),
 			api.interfaces().catch(function() { return []; }),
-			api.status().catch(function() { return {}; }),
-			api.secretStatus().catch(function() { return {}; })
+			api.status().catch(function() { return {}; })
 		]);
 	},
 
@@ -202,7 +232,7 @@ return view.extend({
 		var self = this;
 		var devnames = (res[1] || []).slice().sort();
 		var st = res[2] || {};
-		var secretMap = res[3] || {};
+		var secretMap = {};
 
 		function ifaceValue(section, optname, title, desc) {
 			var ov = free(section.option(form.ListValue, optname || 'ifname', title || _('Interface'), desc));
@@ -222,6 +252,14 @@ return view.extend({
 		m = new form.Map('frr', _('FRR Routing Configuration'),
 			_('Configure FRRouting protocols via UCI. Changes are validated with vtysh before replacing /etc/frr/frr.conf and automatically rolled back if FRR fails to start.'));
 		m.tabbed = true;
+		// UCI is read again after every save, so the list of secrets has to be too
+		m.load = function() {
+			return api.secretStatus().catch(function() { return { unread: true }; }).then(function(set) {
+				Object.keys(secretMap).forEach(function(id) { delete secretMap[id]; });
+				Object.assign(secretMap, set);
+				return form.Map.prototype.load.call(m);
+			});
+		};
 
 		/* ================= Global ================= */
 		s = m.section(form.NamedSection, 'global', 'frr', _('Global'));
@@ -344,7 +382,7 @@ return view.extend({
 		o.value('md5', _('MD5'));
 		addSecretField(sub, 'ospf', 'auth_key', _('Authentication key'),
 			_('Stored in /etc/frr/luci-secrets.json (0600) and never returned to the browser.'),
-			secretMap, [['auth', 'simple'], ['auth', 'md5']]);
+			secretMap, [['auth', 'simple'], ['auth', 'md5']], function() { return 128; });
 		o = sub.option(form.Flag, 'passive', _('Passive interface'));
 		o = sub.option(form.Flag, 'bfd', _('Enable BFD'), _('Requires frr-bfdd.'));
 
@@ -406,7 +444,7 @@ return view.extend({
 		o.validate = validDesc;
 		addSecretField(sub, 'bgp', 'password', _('TCP MD5 password'),
 			_('Stored in /etc/frr/luci-secrets.json (0600) and never returned to the browser.'),
-			secretMap, null);
+			secretMap, null, function() { return 80; });
 		o = free(sub.option(form.Value, 'update_source', _('Update source'), _('Local IP address or interface name.')));
 		o.validate = function(sid, val) {
 			return val === '' || v46(val) || RE_IFACE.test(val) || _('Must be an IP address or interface name');
@@ -555,7 +593,9 @@ return view.extend({
 		o.value('md5', _('MD5'));
 		addSecretField(sub, 'rip', 'auth_key', _('Authentication key'),
 			_('Stored in /etc/frr/luci-secrets.json (0600) and never returned to the browser.'),
-			secretMap, [['auth_mode', 'text'], ['auth_mode', 'md5']]);
+			secretMap, [['auth_mode', 'text'], ['auth_mode', 'md5']], function(sid) {
+				return this.section.formvalue(sid, 'auth_mode') === 'text' ? 16 : 128;
+			});
 
 		/* ================= RIPng ================= */
 		s = m.section(form.NamedSection, 'ripng', 'ripng', _('RIPng'));

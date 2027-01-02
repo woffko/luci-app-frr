@@ -49,20 +49,14 @@ var callPreview = rpc.declare({
 var callSecretStatus = rpc.declare({
 	object: 'luci.frr',
 	method: 'secret_status',
-	expect: { set: {} }
+	expect: { set: {} },
+	reject: true
 });
 
 var callSetSecret = rpc.declare({
 	object: 'luci.frr',
 	method: 'set_secret',
-	params: ['id', 'value'],
-	expect: {}
-});
-
-var callClearSecret = rpc.declare({
-	object: 'luci.frr',
-	method: 'clear_secret',
-	params: ['id'],
+	params: ['value'],
 	expect: {}
 });
 
@@ -101,7 +95,6 @@ return L.Class.extend({
 	preview: callPreview,
 	secretStatus: callSecretStatus,
 	setSecret: callSetSecret,
-	clearSecret: callClearSecret,
 	apply: callApply,
 	adoptManual: callAdoptManual,
 
@@ -157,10 +150,19 @@ return L.Class.extend({
 		});
 	},
 
+	/* Fields push work to m.afterParse that must not be done if the form turns
+	 * out to be invalid: LuCI writes every valid field before it reports that.
+	 * Each job returns a function with its changes to the page's copy of UCI.
+	 * They run only if no job failed, so a refused save leaves nothing behind. */
 	bindApply: function(m) {
 		var origSave = m.save.bind(m);
 		m.save = function(cb, silent) {
-			return origSave(cb, silent).then(function() {
+			m.afterParse = [];
+			return origSave(function() {
+				return Promise.all(m.afterParse.map(function(f) { return f(); })).then(function(stage) {
+					stage.forEach(function(f) { f(); });
+				}).then(cb);
+			}, silent).then(function() {
 				if (pendingSaveNotice !== null)
 					window.clearTimeout(pendingSaveNotice);
 				pendingSaveNotice = window.setTimeout(function() {

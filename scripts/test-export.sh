@@ -1,7 +1,8 @@
 #!/bin/sh
 # test-export.sh — offline regression suite for frr-uci-export
 # Exercises config rendering, validation, injection rejection, BFD blocks,
-# prefix-lists, manual-mode protection, staged reload/restart, and rollback.
+# prefix-lists, manual-mode protection, staged reload/restart, and rollback,
+# and the secret store of the rpcd backend if ucode is installed.
 set -u
 
 SRC=$(cd "$(dirname "$0")/.." && pwd)
@@ -57,8 +58,25 @@ exit "${FRR_TEST_PIDOF_RC:-0}"
 PIDEOF
 chmod 0755 "$BIN/pidof"
 
+# The generator reads the secret store with ucode. Without it, this stands in:
+# it prints one string of a flat JSON file.
+REAL_UCODE=$(command -v "${UCODE:-ucode}" || true)
+if [ -n "$REAL_UCODE" ]; then
+	printf '#!/bin/sh\nexec "%s" "$@"\n' "$REAL_UCODE" > "$BIN/ucode"
+else
+	cat > "$BIN/ucode" <<'UCEOF'
+#!/bin/sh
+awk -v k="\"$4\": \"" '{ i = index($0, k) } i { s = substr($0, i + length(k)); sub(/",?[[:space:]]*$/, "", s); printf "%s", s; exit }' "$3"
+UCEOF
+fi
+chmod 0755 "$BIN/ucode"
+
 cat > "$BIN/vtysh" <<'VTYEOF'
 #!/bin/sh
+if [ "${FRR_TEST_ECHOCONF:-0}" = 1 ]; then
+	grep 'from-ref' "$3" | sed 's/^/line 9: % Unknown command[25]: /'
+	exit 2
+fi
 if [ "${FRR_TEST_BADCONF:-0}" = 1 ]; then
 	echo "line 3: % Unknown command[25]:  bad directive"
 	echo "Configuration file[/etc/frr/frr.conf] processing failure: 2"
@@ -157,6 +175,10 @@ want "BFD transmit-interval"            "  transmit-interval 300"               
 want "BFD receive-interval"             "  receive-interval 300"                          "$conf"
 want "daemons enables -P 0"             "-P 0"                                            "$daemons"
 want "daemons enables bfdd=yes"         "bfdd=yes"                                        "$daemons"
+
+if gen "$BASE/a.db" --check; then ok "--check: in sync"; else bad "--check: not in sync after an apply"; fi
+sed "s/router-a/router-x/" "$BASE/a.db" > "$BASE/a2.db"
+if gen "$BASE/a2.db" --check; then bad "--check misses a difference"; else ok "--check sees a difference"; fi
 
 echo "== B. Secret redaction in --preview =="
 cat > "$BASE/b.db" <<'EOF'
@@ -315,6 +337,264 @@ fi
 want "the neighbor section uses addActiveNeighbor" "sub.handleAdd = addActiveNeighbor;" "$FORM"
 want "activate is set after the parse, inside the save" \
 	"return map.save(function() { map.data.set(conf, map.data.add(conf, type, name), 'activate', '1'); }, true);" "$FORM"
+
+echo "== I. Secrets follow their section =="
+# LuCI files a secret under a random ID and keeps that ID in <option>_ref.
+# uci shows an anonymous section by position, and LuCI knows it by an ID that
+# changes with the position, so neither may decide whose secret it is.
+cat > "$BASE/conf/secrets.json" <<'EOF'
+{
+  "00000000000000a1": "first-key",
+  "00000000000000a2": "second-key",
+  "00000000000000a3": "ospf-key",
+  "00000000000000a4": "rip-key",
+  "bgp:cfg0e8c6b": "stale-key",
+  "bgp:peer1": "named-key"
+}
+EOF
+cat > "$BASE/i.head" <<'EOF'
+frr.global=frr
+frr.global.enabled='1'
+frr.global.manual='0'
+frr.bgp=bgp
+frr.bgp.enabled='1'
+frr.bgp.as='65001'
+EOF
+cat "$BASE/i.head" - > "$BASE/i1.db" <<'EOF'
+frr.@bgp_neighbor[0]=bgp_neighbor
+frr.@bgp_neighbor[0].address='10.99.0.2'
+frr.@bgp_neighbor[0].remote_as='65002'
+frr.@bgp_neighbor[0].password_ref='00000000000000a1'
+frr.@bgp_neighbor[1]=bgp_neighbor
+frr.@bgp_neighbor[1].address='10.99.0.6'
+frr.@bgp_neighbor[1].remote_as='65003'
+frr.@bgp_neighbor[1].password_ref='00000000000000a2'
+frr.peer1=bgp_neighbor
+frr.peer1.address='10.99.0.10'
+frr.peer1.remote_as='65004'
+frr.peer2=bgp_neighbor
+frr.peer2.address='10.99.0.14'
+frr.peer2.remote_as='65005'
+frr.peer2.password='plain-key'
+frr.ospf=ospf
+frr.ospf.enabled='1'
+frr.@ospf_interface[0]=ospf_interface
+frr.@ospf_interface[0].ifname='eth2'
+frr.@ospf_interface[0].auth='md5'
+frr.@ospf_interface[0].auth_key_ref='00000000000000a3'
+frr.@ospf_interface[1]=ospf_interface
+frr.@ospf_interface[1].ifname='eth3'
+frr.@ospf_interface[1].cost='5'
+frr.@ospf_interface[1].auth_key_ref='00000000000000ff'
+frr.rip=rip
+frr.rip.enabled='1'
+frr.@rip_interface[0]=rip_interface
+frr.@rip_interface[0].ifname='eth4'
+frr.@rip_interface[0].auth_mode='md5'
+frr.@rip_interface[0].auth_key_ref='00000000000000a4'
+EOF
+if gen "$BASE/i1.db"; then ok "generator exited 0"; else bad "generator failed: $(cat "$BASE/stderr.txt")"; fi
+want "first neighbor has its password"            " neighbor 10.99.0.2 password first-key"      "$conf"
+want "second neighbor has its password"           " neighbor 10.99.0.6 password second-key"     "$conf"
+want "named section saved by 1.1.0-r1 still works" " neighbor 10.99.0.10 password named-key"    "$conf"
+want "password as a UCI option still works"       " neighbor 10.99.0.14 password plain-key"     "$conf"
+want "OSPF key"                                   " ip ospf message-digest-key 1 md5 ospf-key"  "$conf"
+want "RIP key chain"                              "  key-string rip-key"                        "$conf"
+want "key of an interface without authentication is not looked up" " ip ospf cost 5"            "$conf"
+
+cat "$BASE/i.head" - > "$BASE/i2.db" <<'EOF'
+frr.@bgp_neighbor[0]=bgp_neighbor
+frr.@bgp_neighbor[0].address='10.99.0.6'
+frr.@bgp_neighbor[0].remote_as='65003'
+frr.@bgp_neighbor[0].password_ref='00000000000000a2'
+frr.@bgp_neighbor[1]=bgp_neighbor
+frr.@bgp_neighbor[1].address='10.99.0.18'
+frr.@bgp_neighbor[1].remote_as='65006'
+EOF
+gen "$BASE/i2.db" || bad "generator failed: $(cat "$BASE/stderr.txt")"
+want    "a neighbor that moved up keeps its password" " neighbor 10.99.0.6 password second-key" "$conf"
+wantnot "a neighbor without a password gets none"     " neighbor 10.99.0.18 password"           "$conf"
+wantnot "an entry under a volatile section ID is not used" "stale-key"                          "$conf"
+gen "$BASE/i2.db" --preview
+want    "preview masks a stored secret" " neighbor 10.99.0.6 password ********" "$BASE/stdout.txt"
+
+BEFORE=$(md5sum "$conf" | cut -d' ' -f1)
+sed 's/00000000000000a2/00000000000000ff/' "$BASE/i2.db" > "$BASE/i3.db"
+if gen "$BASE/i3.db"; then bad "a missing secret was ignored"; else ok "a missing secret stops the export"; fi
+want "the message names the neighbor" "bgp 10.99.0.6: the saved password is missing" "$BASE/stderr.txt"
+if [ "$(md5sum "$conf" | cut -d' ' -f1)" = "$BEFORE" ]; then ok "config untouched after a missing secret"; else bad "config was overwritten"; fi
+
+# A named section with all three forms: the reference wins, then the entry of
+# 1.1.0-r1, then the UCI option. A lost reference never falls back to the others.
+secret_db() { # <type> <mode option> <mode> <option> [ref]
+	cat "$BASE/i.head"
+	printf "frr.ospf=ospf\nfrr.ospf.enabled='1'\nfrr.rip=rip\nfrr.rip.enabled='1'\n"
+	printf "frr.x1=%s\nfrr.x1.address='10.99.0.2'\nfrr.x1.remote_as='65002'\nfrr.x1.ifname='eth7'\n" "$1"
+	printf "frr.x1.%s='%s'\nfrr.x1.%s='from-uci'\n" "$2" "$3" "$4"
+	[ -z "${5:-}" ] || printf "frr.x1.%s_ref='%s'\n" "$4" "$5"
+}
+printf '{\n  "00000000000000a1": "from-ref",\n  "bgp:x1": "from-r1",\n  "ospf:x1": "from-r1",\n  "rip:x1": "from-r1"\n}\n' > "$BASE/conf/secrets.json"
+while read -r type mopt mode opt; do
+	secret_db "$type" "$mopt" "$mode" "$opt" 00000000000000a1 > "$BASE/s.db"
+	gen "$BASE/s.db" --stdout
+	want "$type $mode: the reference wins" "from-ref" "$BASE/stdout.txt"
+	wantnot "$type $mode: nothing else is used" "from-r1" "$BASE/stdout.txt"
+	gen "$BASE/s.db" --preview
+	if grep -qF '********' "$BASE/stdout.txt" && ! grep -q "from-" "$BASE/stdout.txt"; then ok "$type $mode: the preview masks it"; else bad "$type $mode: the preview shows it"; fi
+	FRR_TEST_ECHOCONF=1 gen "$BASE/s.db" --validate
+	if grep -qE ' [*]{8}$' "$BASE/stderr.txt" && ! grep -q "from-ref" "$BASE/stderr.txt" "$BASE/export.log"; then ok "$type $mode: a refused line masks it"; else bad "$type $mode: a refused line shows it"; fi
+	secret_db "$type" "$mopt" "$mode" "$opt" > "$BASE/s.db"
+	gen "$BASE/s.db" --stdout
+	want "$type $mode: an entry of 1.1.0-r1 comes before the UCI option" "from-r1" "$BASE/stdout.txt"
+	secret_db "$type" "$mopt" "$mode" "$opt" 00000000000000ff > "$BASE/s.db"
+	if gen "$BASE/s.db" --stdout; then bad "$type $mode: a missing secret was ignored"; else ok "$type $mode: a missing secret stops the export"; fi
+	if grep -q "from-" "$BASE/stderr.txt"; then bad "$type $mode: the message shows a secret"; else ok "$type $mode: the message shows no secret"; fi
+done <<'EOF'
+bgp_neighbor activate 1 password
+ospf_interface auth simple auth_key
+ospf_interface auth md5 auth_key
+rip_interface auth_mode text auth_key
+rip_interface auth_mode md5 auth_key
+EOF
+
+# The form, the backend and the package have to agree on the names.
+APIJS=$SRC/htdocs/luci-static/resources/view/frr/api.js
+if [ "$(sed -n "/method: 'set_secret'/,/expect/s/.*params: //p" "$APIJS")" = "['value']," ]; then ok "the form sends the value only"; else bad "parameters of set_secret"; fi
+ACL=$SRC/root/usr/share/rpcd/acl.d/luci-app-frr.json
+want "the form stages the reference the backend gave" "uci.set('frr', section_id, refOpt, res.id);" "$FORM"
+if [ "$(grep -c 'section.map.afterParse.push(function() {' "$FORM")" = 2 ]; then ok "a refused save stages no secret and no Clear"; else bad "secret fields write before the form is known to be valid"; fi
+want "Clear switches an entry of 1.1.0-r1 off"          "uci.set('frr', section_id, refOpt, 'none');"        "$FORM"
+want "an entry of an anonymous section is not in use"  "{})['.anonymous'];"                                 "$FORM"
+want "a failed set_secret stops the save"               "throw new Error((res && res.error)"                 "$FORM"
+want "the secret field hides its value"                 "o.password = true;"                                 "$FORM"
+want "the form knows the limit of bgpd"                 "secretMap, null, function() { return 80; });"       "$FORM"
+want "the form knows the limit of ripd"                 "'auth_mode') === 'text' ? 16 : 128;"                "$FORM"
+want "the map saves through bindApply"                  "api.bindApply(m);"                                  "$FORM"
+if [ "$(grep -c "uci.unset('frr', section_id, uciOpt);" "$FORM")" = 2 ]; then ok "a new secret and Clear both remove a plain UCI password"; else bad "a plain UCI password stays in UCI"; fi
+want "every save starts with an empty queue"            "m.afterParse = [];"                                 "$APIJS"
+want "secrets are staged only after all of them are stored" "stage.forEach(function(f) { f(); });" "$APIJS"
+if [ "$(grep -c '^				return function() {$' "$FORM")" = 2 ]; then ok "a failed save leaves no password and no Clear behind"; else bad "secret fields stage before every secret is stored"; fi
+want "a failed secret_status is noticed"                "reject: true"                                       "$APIJS"
+if [ "$(grep -o "addSecretField(sub, '[a-z]*', '[a-z_]*'" "$FORM" | cut -d"'" -f2,4 | tr '\n' ' ')" = "ospf'auth_key bgp'password rip'auth_key " ]; then ok "the form and the generator name old entries alike"; else bad "names of old entries"; fi
+if sed '/"write"/,$d' "$ACL" | grep -qE '"(apply|adopt_manual)"'; then bad "read access may apply"; else ok "read access cannot apply"; fi
+if [ "$(grep '"uci"' "$ACL" | sort -u | tr -d '[:space:]')" = '"uci":["frr"],' ]; then ok "access to UCI is limited to frr"; else bad "ACL opens other UCI configs"; fi
+want "sysupgrade keeps the store" "/etc/frr/luci-secrets.json" "$SRC/root/lib/upgrade/keep.d/luci-app-frr"
+if sed '/"write"/,$d' "$ACL" | grep -q '"set_secret"'; then bad "read access may set secrets"; else ok "read access cannot set secrets"; fi
+if sed -n '/"write"/,$p' "$ACL" | grep -q '"set_secret"'; then ok "write access may set secrets"; else bad "set_secret is missing from the ACL"; fi
+
+# vtysh repeats the line it refuses. Neither that nor a temp file may keep a secret.
+secret_db rip_interface auth_mode text auth_key 00000000000000a1 > "$BASE/s.db"
+gen "$BASE/s.db" --stdout
+want "FRR's command for a RIP text key" " ip rip authentication string from-ref" "$BASE/stdout.txt"
+mkdir "$BASE/tmp"
+FRR_TEST_ECHOCONF=1 TMPDIR=$BASE/tmp gen "$BASE/s.db" --validate && bad "a refused line was accepted"
+want    "the refused line is shown"  "ip rip authentication string ********" "$BASE/stderr.txt"
+if grep -q "from-ref" "$BASE/stderr.txt" "$BASE/export.log"; then bad "the refused line shows the secret"; else ok "its secret is masked"; fi
+secret_db bgp_neighbor activate 1 password 00000000000000ff > "$BASE/s.db"
+TMPDIR=$BASE/tmp gen "$BASE/s.db" --validate
+TMPDIR=$BASE/tmp gen "$BASE/s.db" --check
+if [ -z "$(ls "$BASE/tmp")" ]; then ok "no temp files left behind"; else bad "left behind: $(ls "$BASE/tmp")"; fi
+secret_db bgp_neighbor activate 1 password | sed "s/from-uci/$(printf '%081d' 0)/; s/x1/x2/" > "$BASE/s.db"
+if gen "$BASE/s.db" --stdout; then bad "accepted a BGP password of 81 characters"; else ok "rejected a BGP password bgpd would refuse"; fi
+secret_db rip_interface auth_mode text auth_key | sed "s/from-uci/$(printf '%017d' 0)/; s/x1/x2/" > "$BASE/s.db"
+if gen "$BASE/s.db" --stdout; then bad "accepted a RIP text key of 17 characters"; else ok "rejected a RIP text key ripd would refuse"; fi
+while read -r type mopt mode opt len; do
+	secret_db "$type" "$mopt" "$mode" "$opt" | sed "s/from-uci/$(printf "%0${len}d" 0)/; s/x1/x2/" > "$BASE/s.db"
+	if gen "$BASE/s.db" --stdout && grep -q " $(printf "%0${len}d" 0)\$" "$BASE/stdout.txt"; then ok "$type $mode: $len characters are accepted"; else bad "$type $mode: $len characters refused"; fi
+done <<'EOT'
+bgp_neighbor activate 1 password 80
+ospf_interface auth simple auth_key 128
+ospf_interface auth md5 auth_key 128
+rip_interface auth_mode text auth_key 16
+rip_interface auth_mode md5 auth_key 128
+EOT
+secret_db rip_interface auth_mode md5 auth_key 00000000000000ff | sed '/ifname/d' > "$BASE/s.db"
+if gen "$BASE/s.db" --stdout; then ok "an unfinished RIP section stops nothing"; else bad "an unfinished RIP section stops the export"; fi
+secret_db bgp_neighbor activate 1 password none > "$BASE/s.db"
+if gen "$BASE/s.db" --stdout; then ok "reference none does not stop the export"; else bad "reference none stops the export: $(cat "$BASE/stderr.txt")"; fi
+wantnot "reference none means no password" " password " "$BASE/stdout.txt"
+
+echo "== L. Secret store of the rpcd backend =="
+if [ -n "$REAL_UCODE" ]; then
+	R=$BASE/root
+	mkdir -p "$R/etc/frr" "$R/etc/config" "$R/tmp/.uci" "$R/var/run/rpcd/uci-1" "$R/var/run/rpcd/snapshot-files" "$BASE/lib"
+	printf '#!/bin/sh\nexit "${FRR_TEST_EXPORT_RC:-0}"\n' > "$R/export"
+	chmod 0755 "$R/export"
+	sed "s#'/tmp/#'$R/tmp/#g; s#'/etc/#'$R/etc/#g; s#'/var/run/#'$R/var/run/#g; s#'/usr/sbin/frr-uci-export'#'$R/export'#" \
+		"$SRC/root/usr/share/rpcd/ucode/luci.frr.uc" > "$BASE/backend.uc"
+	cat > "$BASE/lib/uci.uc" <<EOF
+import { readfile } from 'fs';
+export function cursor() {
+	return { get: function(conf, sid, opt) {
+		for (let sec in split(readfile('$R/etc/config/' + conf), 'config '))
+			if (index(sec, "'" + sid + "'\\n") > 0)
+				return opt ? match(sec, regexp('option ' + opt + " '([^']*)'"))?.[1] : 'section';
+	} };
+};
+EOF
+	cat > "$BASE/call.uc" <<'EOF'
+let m = loadfile(ARGV[0])()['luci.frr'][ARGV[1]];
+let res = m.call({ args: json(ARGV[2] || '{}') });
+print(ARGV[3] ? res[ARGV[3]] : sprintf('%J', res), '\n');
+EOF
+	rpc()   { "$REAL_UCODE" -L "$BASE/lib" "$BASE/call.uc" "$BASE/backend.uc" "$@" 2>&1; }
+	store() { "$REAL_UCODE" -e 'import { readfile } from "fs"; print(join(" ", sort(values(json(readfile(ARGV[0]))))))' "$R/etc/frr/luci-secrets.json"; }
+	is()    { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1 -- expected [$3], got [$2]"; fi; }
+	printf '{ "bgp:cfg0e8c6b": "volatile", "bgp:peer1": "named", "ospf:gone": "gone" }\n' > "$R/etc/frr/luci-secrets.json"
+
+	a=$(rpc set_secret '{"value":"committed"}' id)
+	b=$(rpc set_secret '{"value":"unused"}' id)
+	c=$(rpc set_secret '{"value":"staged-luci"}' id)
+	d=$(rpc set_secret '{"value":"staged-cli"}' id)
+	e=$(rpc set_secret '{"value":"rollback"}' id)
+	case "$a$b" in *[!0-9a-f]*) bad "secret ID is not hex: $a $b" ;; ????????????????????????????????) ok "secret IDs are 16 hex digits" ;; *) bad "secret ID length: $a $b" ;; esac
+	if [ "$a" != "$b" ]; then ok "every secret gets an ID of its own"; else bad "the same ID twice"; fi
+	is "only root can read the store" "$(ls -l "$R/etc/frr/luci-secrets.json" | cut -c1-10)" "-rw-------"
+	case "$(rpc set_secret '{"value":"has space"}')" in *'"ok": false'*) ok "rejected a secret with a space" ;; *) bad "accepted a secret with a space" ;; esac
+	case "$(rpc secret_status)" in *committed*|*named*) bad "secret_status shows secrets" ;; *"$a"*) ok "secret_status shows IDs only" ;; *) bad "secret_status lacks an ID" ;; esac
+	all="committed gone named rollback staged-cli staged-luci unused volatile"
+	res=$(trap '' XFSZ; ulimit -f 0; rpc set_secret '{"value":"lost"}')
+	case "$res" in *'"ok": false'*) ok "a full disk is reported" ;; *) bad "a full disk was not reported: $res" ;; esac
+	is "a full disk leaves the store alone" "$(store)" "$all"
+	is "a full disk leaves no temp file" "$(ls -A "$R/etc/frr")" "luci-secrets.json"
+	case "$(rpc set_secret "{\"value\":\"$(printf '%0129d' 0)\"}")$(rpc set_secret '{"value":"a\u0001b"}')" in *true*) bad "accepted a secret of 129 characters or with a control character" ;; *) ok "rejected 129 characters and a control character" ;; esac
+
+	conf_with() { printf "config frr 'global'\n\nconfig bgp_neighbor 'peer1'\n\toption address '10.99.0.2'\n%s\nconfig bgp_neighbor\n\toption password_ref '%s'\n" "$1" "$a" > "$R/etc/config/frr"; }
+	conf_with ""
+	printf "frr.cfg0f8c6b.password_ref='%s'\n" "$c" > "$R/var/run/rpcd/uci-1/frr"
+	printf "frr.cfg0f8c6b.password_ref='%s'\n" "$d" > "$R/tmp/.uci/frr"
+	printf "config bgp_neighbor\n\toption password_ref '%s'\n" "$e" > "$R/var/run/rpcd/snapshot-files/frr"
+	FRR_TEST_EXPORT_RC=1 rpc apply > /dev/null
+	is "a failed apply deletes nothing" "$(store)" "$all"
+	rpc apply > /dev/null
+	is "an apply deletes only what nothing refers to" "$(store)" "committed named rollback staged-cli staged-luci"
+	# one process, as in rpcd: a secret that another session has not staged yet
+	printf '%s\n' 'let m = loadfile(ARGV[0])()["luci.frr"]; let r = m.set_secret.call({ args: { value: "fresh" } }); m.apply.call({ args: {} });' > "$BASE/fresh.uc"
+	"$REAL_UCODE" -L "$BASE/lib" "$BASE/fresh.uc" "$BASE/backend.uc"
+	is "a fresh secret survives an apply of another session" "$(store)" "committed fresh named rollback staged-cli staged-luci"
+	rpc apply > /dev/null
+	conf_with "	option password_ref 'none'"
+	rpc apply > /dev/null
+	is "a cleared old entry stays while a rollback may need it" "$(store)" "committed named rollback staged-cli staged-luci"
+	rm -f "$R/var/run/rpcd/uci-1/frr" "$R/tmp/.uci/frr" "$R/var/run/rpcd/snapshot-files/frr"
+	rpc apply > /dev/null
+	is "reverted secrets and the cleared entry go with the next apply" "$(store)" "committed"
+	cp "$R/etc/frr/luci-secrets.json" "$BASE/keep.json"
+	printf '{ "bgp:peer1": "deleted", "ospf:lan": "cleared", "ospf:wan": "in-use", "rip:lan": "other" }\n' > "$R/etc/frr/luci-secrets.json"
+	printf "config bgp_neighbor 'broken\n\toption description 'my peer1 and lan'\n" > "$R/etc/config/frr"
+	rpc apply > /dev/null
+	is "a config with a syntax error deletes no old entry it mentions" "$(store)" "cleared deleted other"
+	printf '{ "bgp:peer1": "deleted", "ospf:lan": "cleared", "ospf:wan": "in-use", "rip:lan": "other" }\n' > "$R/etc/frr/luci-secrets.json"
+	printf "config frr 'global'\n\nconfig bgp_neighbor 'peer10'\n\nconfig ospf_interface 'lan'\n\toption auth_key_ref 'none'\n\nconfig ospf_interface 'wan'\n" > "$R/etc/config/frr"
+	rpc apply > /dev/null
+	is "old entries go with their section or when they are replaced" "$(store)" "in-use"
+	cp "$BASE/keep.json" "$R/etc/frr/luci-secrets.json"; conf_with ""
+	mv "$R/etc/config/frr" "$R/etc/config/frr.away"
+	rpc apply > /dev/null
+	is "nothing is deleted without a config to compare with" "$(store)" "committed"
+else
+	echo "  skip  ucode is not installed (set UCODE=/path/to/ucode)"
+fi
 
 echo
 printf 'Passed %d, Failed %d\n' "$pass" "$fail"

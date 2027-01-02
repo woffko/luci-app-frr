@@ -58,15 +58,56 @@ function write_secrets(obj) {
 	let f = open(tmp, 'w', 0o600);
 	if (!f)
 		return false;
-	f.write(sprintf('%.2J\n', obj));
+	let written = f.write(sprintf('%.2J\n', obj)) && f.flush();
 	f.close();
 	chmod(tmp, 0o600);
-	if (!rename(tmp, SECRETS_FILE)) {
+	if (!written || !rename(tmp, SECRETS_FILE)) {
 		unlink(tmp);
 		return false;
 	}
 	chmod(SECRETS_FILE, 0o600);
 	return true;
+}
+
+/* IDs given out lately. The form stages the reference in a later request. */
+let recent = {};
+
+function new_secret_id() {
+	let f = open('/dev/urandom', 'r');
+	let id = f ? hexenc(f.read(8) || '') : '';
+	if (f)
+		f.close();
+	return length(id) == 16 ? id : null;
+}
+
+/* Delete secrets that are no longer in use: replaced and cleared ones and those
+ * of deleted sections. Staged changes and the copies rpcd keeps for a rollback
+ * count as use. 1.1.0-r1 filed a secret under the ID of its section, as in
+ * bgp:peer1. Such an entry serves until the section has a reference or is gone. */
+function prune_secrets() {
+	let conf = readfile('/etc/config/frr');
+	if (!length(conf))
+		return;
+	let pending = readfile('/tmp/.uci/frr') || '';
+	for (let dir in lsdir('/var/run/rpcd') || [])
+		pending += readfile('/var/run/rpcd/' + dir + '/frr') || '';
+
+	// With a syntax error in the file, uci finds no section at all
+	let uci = cursor();
+	let readable = !!uci.get('frr', 'global');
+	let obj = read_secrets();
+	let kept = {};
+	for (let id in obj) {
+		let old = match(id, /^([a-z]+):(.+)$/);
+		let used = index(conf + pending, old ? old[2] : id) >= 0 || time() - (recent[id] || 0) < 600;
+		if (old && used && readable && !length(pending) &&
+		    (!uci.get('frr', old[2]) || uci.get('frr', old[2], old[1] == 'bgp' ? 'password_ref' : 'auth_key_ref')))
+			used = false;
+		if (used)
+			kept[id] = obj[id];
+	}
+	if (length(kept) != length(obj))
+		write_secrets(kept);
 }
 
 function is_manual_file_present() {
@@ -96,10 +137,6 @@ function get_installed_daemons() {
 		res[d] = !!(access('/usr/sbin/' + d, 'x') || access('/usr/lib/frr/' + d, 'x'));
 	}
 	return res;
-}
-
-function valid_secret_id(id) {
-	return type(id) == 'string' && !!match(id, /^[A-Za-z0-9_.:-]{1,80}$/);
 }
 
 function valid_secret_val(val) {
@@ -381,37 +418,21 @@ const methods = {
 
 	set_secret: {
 		args: {
-			id: 'string',
 			value: 'string'
 		},
 		call: function(req) {
-			let id = req.args.id;
 			let val = req.args.value;
-			if (!valid_secret_id(id))
-				return { ok: false, error: 'Invalid secret identifier' };
 			if (!valid_secret_val(val))
 				return { ok: false, error: 'Secret must be 1-128 printable non-whitespace characters' };
+			let id = new_secret_id();
+			if (!id)
+				return { ok: false, error: 'Failed to save secret store' };
 			let obj = read_secrets();
 			obj[id] = val;
 			if (!write_secrets(obj))
 				return { ok: false, error: 'Failed to save secret store' };
-			return { ok: true };
-		}
-	},
-
-	clear_secret: {
-		args: {
-			id: 'string'
-		},
-		call: function(req) {
-			let id = req.args.id;
-			if (!valid_secret_id(id))
-				return { ok: false, error: 'Invalid secret identifier' };
-			let obj = read_secrets();
-			delete obj[id];
-			if (!write_secrets(obj))
-				return { ok: false, error: 'Failed to update secret store' };
-			return { ok: true };
+			recent[id] = time();
+			return { ok: true, id };
 		}
 	},
 
@@ -420,6 +441,8 @@ const methods = {
 			if (!access(EXPORT_BIN, 'x'))
 				return { ok: false, code: 127, message: 'frr-uci-export not found' };
 			let res = exec_cmd([EXPORT_BIN]);
+			if (res.code == 0)
+				prune_secrets();
 			let uci = cursor();
 			let manual = uci.get('frr', 'global', 'manual') == '1';
 			return {

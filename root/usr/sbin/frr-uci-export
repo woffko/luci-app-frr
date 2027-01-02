@@ -70,24 +70,37 @@ any_flag_set() {
 	return 1
 }
 
-# Read a secret from /etc/frr/luci-secrets.json via ucode, falling back to UCI option.
+# Print one entry of /etc/frr/luci-secrets.json.
+stored_secret() {
+	[ -r "$SECRETS_FILE" ] && command -v ucode >/dev/null 2>&1 || return 0
+	ucode -e '
+		import { readfile } from "fs";
+		let raw = readfile(ARGV[0]);
+		if (raw) {
+			let obj = json(raw);
+			if (type(obj) == "object" && type(obj[ARGV[1]]) == "string")
+				print(obj[ARGV[1]]);
+		}
+	' "$SECRETS_FILE" "$1" 2>/dev/null || true
+}
+
+# get_secret <prefix> <section> <option>: the secret that belongs to a section.
+# LuCI keeps it in luci-secrets.json and its random ID in <option>_ref. The ID
+# of an anonymous section is no key: it changes when an earlier section goes.
+# Without a reference, two older ways still work: an entry saved by 1.1.0-r1 for
+# a section with a name of its own, and the secret itself as a UCI option. The
+# reference "none" switches such an entry off.
+# Call it as x=$(get_secret ...) || exit 1, so that a lost secret stops the
+# export instead of silently leaving the authentication out.
 get_secret() {
-	_gs_key="$1"
-	_gs_fb="$2"
-	_gs_val=""
-	if [ -r "$SECRETS_FILE" ] && command -v ucode >/dev/null 2>&1; then
-		_gs_val=$(ucode -e '
-			import { readfile } from "fs";
-			let raw = readfile(ARGV[0]);
-			if (raw) {
-				let obj = json(raw);
-				if (type(obj) == "object" && type(obj[ARGV[1]]) == "string")
-					print(obj[ARGV[1]]);
-			}
-		' "$SECRETS_FILE" "$_gs_key" 2>/dev/null || true)
-	fi
-	if [ -z "$_gs_val" ] && [ -n "$_gs_fb" ]; then
-		_gs_val=$(uci -q get "frr.$_gs_fb" 2>/dev/null || true)
+	_gs_ref=$(uci -q get "frr.$2.$3_ref")
+	[ "$_gs_ref" = none ] && return 0
+	if [ -n "$_gs_ref" ]; then
+		_gs_val=$(stored_secret "$_gs_ref")
+		[ -n "$_gs_val" ] || die "Validation error: $1 $(uci -q get "frr.$2.address" || uci -q get "frr.$2.ifname"): the saved $3 is missing from $SECRETS_FILE; enter it again or clear it"
+	else
+		_gs_val=$(stored_secret "$1:$2")
+		[ -n "$_gs_val" ] || _gs_val=$(uci -q get "frr.$2.$3")
 	fi
 	if [ -n "$_gs_val" ] && [ "$SCRUB_SECRETS" = "1" ]; then
 		printf '********'
@@ -212,8 +225,8 @@ req_secret() {
 	case "$2" in
 		*[[:space:]]*) die "Validation error: $1 cannot contain whitespace" ;;
 	esac
-	if [ "${#2}" -gt 128 ]; then
-		die "Validation error: $1 exceeds 128 characters"
+	if [ "${#2}" -gt "${3:-128}" ]; then
+		die "Validation error: $1 exceeds ${3:-128} characters"
 	fi
 }
 
@@ -242,7 +255,8 @@ to_run() {
 	wait "$p" 2>/dev/null
 	rc=$?
 	kill "$k" 2>/dev/null
-	cat "$to_out" >>"$LOG"
+	# vtysh and the daemons repeat the line they refuse
+	sed -E 's/((password|authentication-key|authentication string|md5|key-string) ).*/\1********/' "$to_out" >>"$LOG"
 	rm -f "$to_out"
 	return "$rc"
 }
@@ -513,9 +527,9 @@ gen_bgp() {
 			req_desc "bgp_neighbor.description" "$d"
 			echo " neighbor $n description $d"
 		fi
-		p=$(get_secret "bgp:$sid" "$sid.password")
+		p=$(get_secret bgp "$sid" password) || exit 1
 		if [ -n "$p" ]; then
-			req_secret "bgp_neighbor.password" "$p"
+			req_secret "bgp_neighbor.password of $n" "$p" 80
 			echo " neighbor $n password $p"
 		fi
 		u=$(uci -q get "frr.$sid.update_source")
@@ -789,10 +803,9 @@ gen_rip_keychains() {
 	for sid in $(secids rip_interface); do
 		[ "$(uci -q get "frr.$sid.auth_mode")" = "md5" ] || continue
 		i=$(uci -q get "frr.$sid.ifname")
-		k=$(get_secret "rip:$sid" "$sid.auth_key")
-		if [ -z "$i" ] || [ -z "$k" ]; then
-			continue
-		fi
+		[ -n "$i" ] || continue
+		k=$(get_secret rip "$sid" auth_key) || exit 1
+		[ -n "$k" ] || continue
 		req_iface "rip_interface.ifname" "$i"
 		req_secret "rip_interface.auth_key" "$k"
 		cn=$(ripkey "$i")
@@ -1130,9 +1143,9 @@ gen_ifaces() {
 				body="$body
  ip ospf network $nt"
 			fi
-			ak=$(get_secret "ospf:$sid" "$sid.auth_key")
 			case "$(uci -q get "frr.$sid.auth")" in
 				simple)
+					ak=$(get_secret ospf "$sid" auth_key) || exit 1
 					if [ -n "$ak" ]; then
 						req_secret "ospf_interface.auth_key" "$ak"
 						body="$body
@@ -1141,6 +1154,7 @@ gen_ifaces() {
 					fi
 					;;
 				md5)
+					ak=$(get_secret ospf "$sid" auth_key) || exit 1
 					if [ -n "$ak" ]; then
 						req_secret "ospf_interface.auth_key" "$ak"
 						body="$body
@@ -1162,18 +1176,19 @@ gen_ifaces() {
 			i=$(uci -q get "frr.$sid.ifname")
 			[ -n "$i" ] || continue
 			req_iface "rip_interface.ifname" "$i"
-			k=$(get_secret "rip:$sid" "$sid.auth_key")
 			case "$(uci -q get "frr.$sid.auth_mode")" in
 				text)
+					k=$(get_secret rip "$sid" auth_key) || exit 1
 					if [ -n "$k" ]; then
-						req_secret "rip_interface.auth_key" "$k"
+						req_secret "rip_interface.auth_key of $i" "$k" 16
 						echo "!"
 						echo "interface $i"
 						echo " ip rip authentication mode text"
-						echo " ip rip authentication text-password $k"
+						echo " ip rip authentication string $k"
 					fi
 					;;
 				md5)
+					k=$(get_secret rip "$sid" auth_key) || exit 1
 					if [ -n "$k" ]; then
 						req_secret "rip_interface.auth_key" "$k"
 						echo "!"
@@ -1287,6 +1302,7 @@ case "${1:-}" in
 		;;
 	--validate)
 		tval=$(mktemp) || exit 1
+		trap 'rm -f "$tval"' EXIT
 		if ! render >"$tval"; then
 			rm -f "$tval"
 			exit 1
@@ -1301,6 +1317,7 @@ case "${1:-}" in
 		;;
 	--check)
 		tchk=$(mktemp) || exit 1
+		trap 'rm -f "$tchk"' EXIT
 		if ! render >"$tchk"; then
 			rm -f "$tchk"
 			exit 1
