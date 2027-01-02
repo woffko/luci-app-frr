@@ -1005,7 +1005,7 @@ gen_pim() {
 		else
 			req_ipv6 "pim6.rp_address" "$e"
 		fi
-		echo " rp-address $e"
+		echo " rp $e"
 	done
 }
 

@@ -673,6 +673,23 @@ want    "BGP graceful-restart emitted"              " bgp graceful-restart"     
 want    "BGP graceful-restart restart-time emitted" " bgp graceful-restart restart-time 120" "$BASE/stdout.txt"
 wantnot "legacy graceful-restart period omitted"    " graceful-restart period"               "$BASE/stdout.txt"
 
+echo "== P. PIM and PIMv6 static RP syntax =="
+cat > "$BASE/p_pim.db" <<'EOF'
+frr.global=frr
+frr.global.enabled='1'
+frr.global.manual='0'
+frr.pim=pim
+frr.pim.enabled='1'
+frr.pim.rp_address='10.99.0.1'
+frr.pim6=pim6
+frr.pim6.enabled='1'
+frr.pim6.rp_address='fd99::1'
+EOF
+gen "$BASE/p_pim.db" --stdout || bad "PIM/PIM6 RP export failed"
+want    "PIM static RP uses rp command"    " rp 10.99.0.1" "$BASE/stdout.txt"
+want    "PIMv6 static RP uses rp command"  " rp fd99::1"   "$BASE/stdout.txt"
+wantnot "legacy rp-address command omitted" " rp-address " "$BASE/stdout.txt"
+
 echo
 printf 'Passed %d, Failed %d\n' "$pass" "$fail"
 [ -n "${KEEP:-}" ] && echo "Workdir kept at $BASE (KEEP=1)"
