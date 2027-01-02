@@ -830,6 +830,7 @@ return view.extend({
 		o = s.option(form.Flag, 'enabled', _('Enabled'));
 		o = free(s.option(form.DynamicList, 'lines', _('FRR configuration lines'),
 			_('Additional raw vtysh lines (such as route-maps, NHRP, PBR, or OpenFabric). Validated with vtysh -C before applying.')));
+		o.allowduplicates = true;
 
 		/* A failed apply reports back only if it ends before LuCI reloads the page. */
 		if (st.installed && !st.manual && !st.manual_file_detected && st.uci_in_sync === false) {

@@ -640,6 +640,23 @@ for opt in ifname interface interfaces passive_interface; do
 done
 want "form preserves stored babel network interfaces" "sec['.type'] === 'babel' ? (sec.network || []) : []" "$FORM"
 
+echo "== N. Raw Config preserves repeated lines =="
+want "raw lines DynamicList enables allowduplicates" "o.allowduplicates = true;" "$FORM"
+cat > "$BASE/n_raw.db" <<'EOF'
+frr.global=frr
+frr.global.enabled='1'
+frr.global.manual='0'
+frr.r1=raw
+frr.r1.enabled='1'
+frr.r1.lines='route-map RM permit 10' ' set community 65001:1' 'route-map RM permit 20' ' set community 65001:1'
+EOF
+gen "$BASE/n_raw.db" --stdout || bad "raw repeated lines export failed"
+if [ "$(grep -cF ' set community 65001:1' "$BASE/stdout.txt")" = 2 ]; then
+	ok "generator preserves repeated raw lines"
+else
+	bad "expected 2 copies of repeated raw line"
+fi
+
 echo
 printf 'Passed %d, Failed %d\n' "$pass" "$fail"
 [ -n "${KEEP:-}" ] && echo "Workdir kept at $BASE (KEEP=1)"
