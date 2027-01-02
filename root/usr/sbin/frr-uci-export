@@ -944,10 +944,24 @@ gen_isis() {
 	done
 }
 
+redir_eigrp() {
+	req_single_line "eigrp.redistribute" "$1"
+	printf '%s\n' "$1" | grep -qE '^(babel|bgp|connected|isis|kernel|local|nhrp|openfabric|ospf|rip|static|table)(:[0-9]{1,10}(,[0-9]{1,10}){4})?$' || \
+		die "Validation error: eigrp.redistribute must be protocol or protocol:b,d,r,l,mtu"
+	proto=${1%%:*}
+	rest=${1#*:}
+	if [ "$rest" = "$1" ]; then
+		printf 'redistribute %s\n' "$proto"
+	else
+		metric=$(printf '%s' "$rest" | tr ',' ' ')
+		printf 'redistribute %s metric %s\n' "$proto" "$metric"
+	fi
+}
+
 gen_eigrp() {
 	nm=$(g eigrp.name)
 	[ -n "$nm" ] || return 0
-	req_ident "eigrp.name" "$nm"
+	req_uint "eigrp.name" "$nm" 1 65535
 	echo "!"
 	echo "router eigrp $nm"
 	gl_lines eigrp.network | while IFS= read -r e; do
@@ -955,17 +969,14 @@ gen_eigrp() {
 		echo " network $e"
 	done
 	gl_lines eigrp.passive_interface | while IFS= read -r e; do
-		[ "$e" = "default" ] || req_iface "eigrp.passive_interface" "$e"
+		[ "$e" = "default" ] && continue
+		req_iface "eigrp.passive_interface" "$e"
 		echo " passive-interface $e"
 	done
 	gl_lines eigrp.redistribute | while IFS= read -r e; do
-		echo " $(redir "$e")"
-	done
-	ed=$(g eigrp.distance)
-	if [ -n "$ed" ]; then
-		req_uint "eigrp.distance" "$ed" 1 255
-		echo " distance $ed"
-	fi
+		line=$(redir_eigrp "$e") || exit 1
+		printf ' %s\n' "$line"
+	done || exit 1
 	ev=$(g eigrp.variance)
 	if [ -n "$ev" ]; then
 		req_uint "eigrp.variance" "$ev" 1 128

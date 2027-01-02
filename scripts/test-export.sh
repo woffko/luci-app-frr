@@ -712,6 +712,53 @@ else
 	bad "form RIP maxpath is not intRange(1, 16)"
 fi
 
+echo "== R. EIGRP AS number, passive-interface default, no distance, and 5-metric redistribute =="
+cat > "$BASE/r_eigrp.db" <<'EOF'
+frr.global=frr
+frr.global.enabled='1'
+frr.global.manual='0'
+frr.eigrp=eigrp
+frr.eigrp.enabled='1'
+frr.eigrp.name='100'
+frr.eigrp.network='10.99.0.0/30'
+frr.eigrp.passive_interface='default' 'eth2'
+frr.eigrp.distance='90'
+frr.eigrp.variance='2'
+frr.eigrp.redistribute='connected' 'static:10000,100,255,1,1500'
+EOF
+if gen "$BASE/r_eigrp.db" --stdout; then ok "valid EIGRP config exported"; else bad "valid EIGRP export failed: $(cat "$BASE/stderr.txt")"; fi
+want    "EIGRP numeric AS emitted"          "router eigrp 100"                              "$BASE/stdout.txt"
+want    "EIGRP real passive interface kept" " passive-interface eth2"                       "$BASE/stdout.txt"
+wantnot "EIGRP stored default skipped"      " passive-interface default"                    "$BASE/stdout.txt"
+wantnot "EIGRP distance not emitted"        " distance 90"                                  "$BASE/stdout.txt"
+want    "EIGRP redistribute without metric" " redistribute connected"                       "$BASE/stdout.txt"
+want    "EIGRP redistribute with 5 metrics" " redistribute static metric 10000 100 255 1 1500" "$BASE/stdout.txt"
+
+sed "s/frr.eigrp.name='100'/frr.eigrp.name='core'/" "$BASE/r_eigrp.db" > "$BASE/r_eigrp_badname.db"
+if gen "$BASE/r_eigrp_badname.db" --stdout; then bad "accepted non-numeric EIGRP AS"; else ok "rejected non-numeric EIGRP AS"; fi
+sed "s/frr.eigrp.name='100'/frr.eigrp.name='65536'/" "$BASE/r_eigrp.db" > "$BASE/r_eigrp_bigas.db"
+if gen "$BASE/r_eigrp_bigas.db" --stdout; then bad "accepted EIGRP AS 65536"; else ok "rejected EIGRP AS 65536"; fi
+sed "s/static:10000,100,255,1,1500/static:10/" "$BASE/r_eigrp.db" > "$BASE/r_eigrp_badmet.db"
+if gen "$BASE/r_eigrp_badmet.db" --stdout; then bad "accepted single-number EIGRP metric"; else ok "rejected single-number EIGRP metric"; fi
+sed "s/static:10000,100,255,1,1500/static:10000,100,255,1,1500:RM/" "$BASE/r_eigrp.db" > "$BASE/r_eigrp_badrm.db"
+if gen "$BASE/r_eigrp_badrm.db" --stdout; then bad "accepted route-map on EIGRP redistribute"; else ok "rejected route-map on EIGRP redistribute"; fi
+
+if sed -n "/'eigrp', 'eigrp'/,/'babel'/p" "$FORM" | grep -q "'distance'"; then
+	bad "form still contains EIGRP distance field"
+else
+	ok "form removed EIGRP distance field"
+fi
+if sed -n "/'eigrp', 'eigrp'/,/'babel'/p" "$FORM" | grep -q "default (all interfaces)"; then
+	bad "form still offers passive-interface default"
+else
+	ok "form removed passive-interface default choice"
+fi
+if sed -n "/'eigrp', 'eigrp'/,/'babel'/p" "$FORM" | grep -A1 "'name'" | grep -q "intRange(1, 65535)"; then
+	ok "form validates EIGRP AS 1-65535"
+else
+	bad "form EIGRP AS validator is not intRange(1, 65535)"
+fi
+
 echo
 printf 'Passed %d, Failed %d\n' "$pass" "$fail"
 [ -n "${KEEP:-}" ] && echo "Workdir kept at $BASE (KEEP=1)"

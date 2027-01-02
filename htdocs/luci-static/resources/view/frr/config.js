@@ -84,12 +84,18 @@ var REDIST_RE = {};
 function redistValidator(proto) {
 	if (!REDIST_RE[proto]) {
 		var src = REDIST_SRC[proto] || REDIST_UNION;
-		REDIST_RE[proto] = new RegExp('^(' + src.split(' ').join('|') +
-			')(:(?:\\d{1,10}|\\d+(?:,\\d+){1,4})(:[A-Za-z0-9_.-]+)?)?$');
+		if (proto === 'eigrp')
+			REDIST_RE[proto] = new RegExp('^(' + src.split(' ').join('|') +
+				')(?::\\d{1,10}(?:,\\d{1,10}){4})?$');
+		else
+			REDIST_RE[proto] = new RegExp('^(' + src.split(' ').join('|') +
+				')(:(?:\\d{1,10}|\\d+(?:,\\d+){1,4})(:[A-Za-z0-9_.-]+)?)?$');
 	}
 	var re = REDIST_RE[proto];
 	return function(sid, val) {
 		if (val === '') return true;
+		if (proto === 'eigrp')
+			return re.test(val) || _('Format: protocol[:b,d,r,l,mtu]');
 		return re.test(val) || _('Format: protocol[:metric[:route-map]]');
 	};
 }
@@ -671,17 +677,14 @@ return view.extend({
 		/* ================= EIGRP ================= */
 		s = m.section(form.NamedSection, 'eigrp', 'eigrp', _('EIGRP'));
 		o = s.option(form.Flag, 'enabled', _('Enable EIGRP'));
-		o = free(s.option(form.Value, 'name', _('AS number / name')));
-		o.validate = validIdent;
+		o = free(s.option(form.Value, 'name', _('AS number')));
+		o.validate = intRange(1, 65535);
 		o = free(s.option(form.DynamicList, 'network', _('Networks')));
 		o.validate = function(sid, val) { return val === '' || v4c(val) || _('Invalid IPv4 CIDR'); };
 		o = free(s.option(form.DynamicList, 'redistribute', _('Redistribute'),
-			_('Format: protocol[:b,d,r,l,mtu[:route-map]]')));
+			_('Format: protocol[:b,d,r,l,mtu]')));
 		o.validate = redistValidator('eigrp');
 		o = ifaceMulti(s, 'passive_interface', _('Passive interfaces'));
-		o.value('default', _('default (all interfaces)'));
-		o = free(s.option(form.Value, 'distance', _('Distance')));
-		o.validate = intRange(1, 255);
 		o = free(s.option(form.Value, 'variance', _('Variance')));
 		o.validate = intRange(1, 128);
 
