@@ -75,7 +75,8 @@ var REDIST_SRC = {
 	ospf:  'babel bgp connected eigrp isis kernel local nhrp openfabric ospf rip static',
 	rip:   'babel bgp connected eigrp isis kernel local nhrp openfabric ospf static table',
 	ripng: 'babel bgp connected isis kernel local nhrp openfabric ospf6 static table table-direct',
-	eigrp: 'babel bgp connected isis kernel local nhrp openfabric ospf rip static table'
+	eigrp: 'babel bgp connected isis kernel local nhrp openfabric ospf rip static table',
+	isis:  'babel bgp connected eigrp kernel local nhrp openfabric ospf ospf6 rip ripng static table table-direct'
 };
 var REDIST_UNION = 'babel bgp connected eigrp isis kernel local nhrp openfabric ospf ospf6 ' +
 	'rip ripng static table table-direct';
@@ -87,6 +88,9 @@ function redistValidator(proto) {
 		if (proto === 'eigrp')
 			REDIST_RE[proto] = new RegExp('^(' + src.split(' ').join('|') +
 				')(?::\\d{1,10}(?:,\\d{1,10}){4})?$');
+		else if (proto === 'isis')
+			REDIST_RE[proto] = new RegExp('^(' + src.split(' ').join('|') +
+				')(?::\\d{1,10}(?::[A-Za-z0-9_.-]+)?)?$');
 		else
 			REDIST_RE[proto] = new RegExp('^(' + src.split(' ').join('|') +
 				')(:(?:\\d{1,10}|\\d+(?:,\\d+){1,4})(:[A-Za-z0-9_.-]+)?)?$');
@@ -652,11 +656,19 @@ return view.extend({
 		o.value('level-1', 'Level-1');
 		o.value('level-2', 'Level-2');
 		o.value('level-1-2', 'Level-1-2');
+		o.load = function(sid) {
+			var v = uci.get('frr', sid, this.option);
+			return v === 'level-2-only' ? 'level-2' : v;
+		};
 		o = free(s.taboption('advanced', form.ListValue, 'metric_style', _('Metric style')));
 		o.value('', _('Default'));
 		o.value('narrow', 'Narrow');
 		o.value('wide', 'Wide');
 		o.value('both', 'Both');
+		o.load = function(sid) {
+			var v = uci.get('frr', sid, this.option);
+			return v === 'transition' ? 'both' : v;
+		};
 		o = free(s.taboption('redistribute', form.DynamicList, 'redistribute', _('Redistribute')));
 		o.validate = redistValidator('isis');
 
@@ -673,6 +685,10 @@ return view.extend({
 		o.value('level-1', 'Level-1');
 		o.value('level-2', 'Level-2');
 		o.value('level-1-2', 'Level-1-2');
+		o.load = function(sid) {
+			var v = uci.get('frr', sid, this.option);
+			return v === 'level-2-only' ? 'level-2' : v;
+		};
 
 		/* ================= EIGRP ================= */
 		s = m.section(form.NamedSection, 'eigrp', 'eigrp', _('EIGRP'));

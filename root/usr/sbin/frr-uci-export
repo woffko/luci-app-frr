@@ -917,6 +917,37 @@ gen_sr_te() {
 	echo " !"
 }
 
+redir_isis() {
+	_ri_entry="$1"
+	_ri_levels="$2"
+	req_single_line "isis.redistribute" "$_ri_entry"
+	printf '%s\n' "$_ri_entry" | grep -qE '^(babel|bgp|connected|eigrp|kernel|local|nhrp|openfabric|ospf|ospf6|rip|ripng|static|table|table-direct)(:[0-9]{1,10}(:[A-Za-z0-9_.-]+)?)?$' || \
+		die "Validation error: isis.redistribute has invalid format"
+	_ri_proto=${_ri_entry%%:*}
+	_ri_rest=${_ri_entry#*:}
+	if [ "$_ri_rest" = "$_ri_entry" ]; then
+		_ri_metric=
+		_ri_rmap=
+	else
+		_ri_metric=${_ri_rest%%:*}
+		_ri_rmap=${_ri_rest#*:}
+		[ "$_ri_rmap" = "$_ri_metric" ] && _ri_rmap=
+	fi
+	case "$_ri_proto" in
+		ripng|ospf6) _ri_afs="ipv6" ;;
+		rip|ospf|eigrp) _ri_afs="ipv4" ;;
+		*) _ri_afs="ipv4 ipv6" ;;
+	esac
+	for _ri_af in $_ri_afs; do
+		for _ri_lvl in $_ri_levels; do
+			printf ' redistribute %s %s %s' "$_ri_af" "$_ri_proto" "$_ri_lvl"
+			[ -n "$_ri_metric" ] && printf ' metric %s' "$_ri_metric"
+			[ -n "$_ri_rmap" ] && printf ' route-map %s' "$_ri_rmap"
+			printf '\n'
+		done
+	done
+}
+
 gen_isis() {
 	nm=$(g isis.name)
 	[ -n "$nm" ] || return 0
@@ -930,18 +961,29 @@ gen_isis() {
 	done
 	it=$(g isis.is_type)
 	if [ -n "$it" ]; then
-		case "$it" in level-1|level-2|level-1-2) ;; *) die "Validation error: isis.is_type invalid" ;; esac
-		echo " is-type $it"
+		case "$it" in
+			level-1|level-1-2) echo " is-type $it" ;;
+			level-2|level-2-only) echo " is-type level-2-only" ;;
+			*) die "Validation error: isis.is_type invalid" ;;
+		esac
 	fi
 	ms=$(g isis.metric_style)
 	if [ -n "$ms" ]; then
-		case "$ms" in narrow|wide|both) ;; *) die "Validation error: isis.metric_style invalid" ;; esac
-		echo " metric-style $ms"
+		case "$ms" in
+			narrow|wide) echo " metric-style $ms" ;;
+			both|transition) echo " metric-style transition" ;;
+			*) die "Validation error: isis.metric_style invalid" ;;
+		esac
 	fi
 	gen_sr_isis
+	case "$it" in
+		level-1) isis_levels="level-1" ;;
+		level-2|level-2-only) isis_levels="level-2" ;;
+		*) isis_levels="level-1 level-2" ;;
+	esac
 	gl_lines isis.redistribute | while IFS= read -r e; do
-		echo " $(redir "$e")"
-	done
+		redir_isis "$e" "$isis_levels" || exit 1
+	done || exit 1
 }
 
 redir_eigrp() {
@@ -1231,8 +1273,11 @@ gen_ifaces() {
 			[ "$(uci -q get "frr.$sid.p2p")" = "1" ] && echo " isis network point-to-point"
 			ct=$(uci -q get "frr.$sid.circuit_type")
 			if [ -n "$ct" ]; then
-				case "$ct" in level-1|level-2|level-1-2) ;; *) die "Validation error: isis_interface.circuit_type invalid" ;; esac
-				echo " isis circuit-type $ct"
+				case "$ct" in
+					level-1|level-1-2) echo " isis circuit-type $ct" ;;
+					level-2|level-2-only) echo " isis circuit-type level-2-only" ;;
+					*) die "Validation error: isis_interface.circuit_type invalid" ;;
+				esac
 			fi
 		done
 	fi

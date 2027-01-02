@@ -759,6 +759,57 @@ else
 	bad "form EIGRP AS validator is not intRange(1, 65535)"
 fi
 
+echo "== S. IS-IS level-2-only, metric-style transition, and family/level redistribute =="
+# LuCI hands the stored value to cfgvalue() as the second argument. An override that
+# drops it shows an empty field, and the next save deletes the option.
+wantnot "form does not hide stored values from LuCI" "prototype.cfgvalue.call(this, sid)" "$FORM"
+cat > "$BASE/s_isis.db" <<'EOF'
+frr.global=frr
+frr.global.enabled='1'
+frr.global.manual='0'
+frr.isis=isis
+frr.isis.enabled='1'
+frr.isis.name='CORE'
+frr.isis.net='49.0001.0000.0000.0001.00'
+frr.isis.is_type='level-2'
+frr.isis.metric_style='both'
+frr.isis.redistribute='connected' 'ospf:20:RM4' 'ospf6:30' 'ripng' 'eigrp' 'rip:10'
+frr.ii1=isis_interface
+frr.ii1.ifname='eth2'
+frr.ii1.area_tag='CORE'
+frr.ii1.circuit_type='level-2'
+EOF
+if gen "$BASE/s_isis.db" --stdout; then ok "IS-IS level-2 + transition + redistribute exported"; else bad "IS-IS export failed: $(cat "$BASE/stderr.txt")"; fi
+want    "is-type level-2 written as level-2-only"         " is-type level-2-only"                            "$BASE/stdout.txt"
+want    "circuit-type level-2 written as level-2-only"    " isis circuit-type level-2-only"                  "$BASE/stdout.txt"
+want    "metric-style both written as transition"         " metric-style transition"                         "$BASE/stdout.txt"
+want    "connected emits ipv4 level-2"                    " redistribute ipv4 connected level-2"             "$BASE/stdout.txt"
+want    "connected emits ipv6 level-2"                    " redistribute ipv6 connected level-2"             "$BASE/stdout.txt"
+want    "ospf emits ipv4 level-2 with metric + route-map" " redistribute ipv4 ospf level-2 metric 20 route-map RM4" "$BASE/stdout.txt"
+wantnot "ospf does not emit ipv6"                         " redistribute ipv6 ospf "                         "$BASE/stdout.txt"
+want    "ospf6 emits ipv6 level-2 with metric"            " redistribute ipv6 ospf6 level-2 metric 30"       "$BASE/stdout.txt"
+wantnot "ospf6 does not emit ipv4"                        " redistribute ipv4 ospf6 "                        "$BASE/stdout.txt"
+want    "ripng emits ipv6 level-2"                        " redistribute ipv6 ripng level-2"                 "$BASE/stdout.txt"
+wantnot "ripng does not emit ipv4"                        " redistribute ipv4 ripng "                        "$BASE/stdout.txt"
+want    "eigrp emits ipv4 level-2"                        " redistribute ipv4 eigrp level-2"                 "$BASE/stdout.txt"
+wantnot "eigrp does not emit ipv6"                        " redistribute ipv6 eigrp "                        "$BASE/stdout.txt"
+want    "rip emits ipv4 level-2 with metric"              " redistribute ipv4 rip level-2 metric 10"         "$BASE/stdout.txt"
+wantnot "rip does not emit ipv6"                          " redistribute ipv6 rip "                          "$BASE/stdout.txt"
+wantnot "level-2 does not emit level-1"                   " level-1"                                         "$BASE/stdout.txt"
+
+sed "s/is_type='level-2'/is_type='level-1-2'/" "$BASE/s_isis.db" > "$BASE/s_isis12.db"
+gen "$BASE/s_isis12.db" --stdout || bad "IS-IS level-1-2 export failed"
+want "level-1-2 emits connected ipv4 level-1" " redistribute ipv4 connected level-1" "$BASE/stdout.txt"
+want "level-1-2 emits connected ipv4 level-2" " redistribute ipv4 connected level-2" "$BASE/stdout.txt"
+want "level-1-2 emits connected ipv6 level-1" " redistribute ipv6 connected level-1" "$BASE/stdout.txt"
+want "level-1-2 emits connected ipv6 level-2" " redistribute ipv6 connected level-2" "$BASE/stdout.txt"
+
+sed "s/is_type='level-2'/is_type='level-2-only'/; s/metric_style='both'/metric_style='transition'/; s/circuit_type='level-2'/circuit_type='level-2-only'/" "$BASE/s_isis.db" > "$BASE/s_isis_frrvals.db"
+if gen "$BASE/s_isis_frrvals.db" --stdout; then ok "stored FRR values level-2-only and transition accepted"; else bad "refused level-2-only/transition"; fi
+
+sed "s/frr.isis.redistribute=.*/frr.isis.redistribute='isis'/" "$BASE/s_isis.db" > "$BASE/s_isis_bad.db"
+if gen "$BASE/s_isis_bad.db" --stdout; then bad "accepted isis redistributing isis"; else ok "rejected isis redistributing isis"; fi
+
 echo
 printf 'Passed %d, Failed %d\n' "$pass" "$fail"
 [ -n "${KEEP:-}" ] && echo "Workdir kept at $BASE (KEEP=1)"
