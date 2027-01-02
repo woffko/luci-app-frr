@@ -24,10 +24,14 @@ Compared with kunxiang1's 1.0.0, this fork adds these changes in 1.1.0.
   sent back to the browser. The page can run only a fixed set of commands
   and local TCP consoles are off by default.
 
-Existing UCI settings still work. Old passwords stay readable in
-`/etc/config/frr` until entered again, even if the page shows **Not set**.
-Use the original if you need the Chinese interface, `frr-status` or
-support for earlier OpenWrt versions.
+If you already have 1.1.0-r1, read
+[what to check after the update](#update-from-110-r1).
+
+UCI settings of the original still work. Passwords saved with it stay in
+use and stay readable in `/etc/config/frr` until you enter them again. The
+page shows **Secret is set (leave blank to keep)** for them. Use the
+original if you need the Chinese interface, `frr-status` or support for
+earlier OpenWrt versions.
 
 ## Install
 
@@ -59,6 +63,31 @@ apk add --allow-untrusted ./luci-app-frr-*.apk
 
 The LuCI app also runs in [luci-rs](https://github.com/woffko/luci-rs), an alternative web interface for OpenWrt.
 
+## Update from 1.1.0-r1
+
+The update itself does not change the running FRR. Some settings had no
+effect in 1.1.0-r1 and take effect with the next apply. Open **Network →
+FRR Routing → Configuration** and check the points below. Then press
+**Save & Apply**. If you changed nothing and the page shows a warning with
+**Apply again**, press that button instead.
+
+- **Passwords.** A password entered in 1.1.0-r1 did not reach FRR if the
+  BGP neighbor or the OSPF or RIP interface was added in the form. FRR
+  runs without it and the field now shows **Not set**. Enter the password
+  again and set it on the other router at the same time. The connection
+  fails while only one side uses it.
+- **BGP neighbors.** A neighbor saved with 1.1.0-r1 may show **Activate in
+  address-family** as off. Switch it on, otherwise no routes are exchanged.
+- **VRRP.** 1.1.0-r1 always used version 3. A group set to version 2
+  changes to version 2 with the next apply, even if you changed something
+  else. Update all routers of the group and apply on them together.
+  1.1.0-r1 labeled the interval as centiseconds, but FRR reads it as
+  milliseconds. Check the value. 1.1.0-r1 also ignored a cleared
+  **Preempt** switch, which now shows as on. Clear it again if you do not
+  want preemption.
+- **Global.** Saving the form in 1.1.0-r1 could set **Log level** to
+  `errors` and switch **Manual configuration mode** off. Check both.
+
 ## First steps with OSPFv2
 
 1. Open **Network → FRR Routing → Configuration**. On **Global**, enable
@@ -74,6 +103,13 @@ The LuCI app also runs in [luci-rs](https://github.com/woffko/luci-rs), an alter
    `.manual.bak`. Existing copies are never refreshed.
 5. Check on **Status** that `ospfd` is running, the expected neighbor
    appears and the routing table contains the expected prefixes.
+
+If **Configuration** shows the warning **FRR does not run the saved
+settings**, the last apply failed or an update of this app changed the
+generated configuration. Read the syntax check under **Preview generated
+config** on **Status**. If the settings are right, press **Apply again** on
+**Configuration**. Otherwise correct them and press **Save & Apply**. The
+warning appears only while the app manages the files.
 
 ## Status
 
@@ -91,9 +127,6 @@ generated configuration includes `no bgp ebgp-requires-policy`. Without
 filters an active session can accept and advertise all eligible routes.
 Check the generated file and verify routing on both ends.
 
-A BGP neighbor saved with 1.1.0-r1 may show **Activate in address-family**
-as off. Switch it on and save, otherwise no routes are exchanged.
-
 | Form | Settings and limits |
 |---|---|
 | Global | Service, host name, log level and local TCP consoles. |
@@ -110,7 +143,7 @@ as off. Switch it on and save, otherwise no routes are exchanged.
 | IPv6 PIM | Turns the daemon on. The form has no interface fields. Add interfaces with `ipv6 pim` and `ipv6 mld` in Raw Config. |
 | LDP | Router ID and transport address. Interfaces are written only with a transport address. |
 | Segment routing | IS-IS label ranges and prefix SIDs. Traffic engineering policies with segment lists require `pathd`. |
-| VRRP | Interface, ID, priority, one IPv4 address, interval, version 2 or 3 and preemption. |
+| VRRP | Interface, ID, priority, one IPv4 address, interval in milliseconds, version 2 or 3 and preemption. All routers of a group need the same version. With version 2 set the interval in whole seconds, the same on all routers. |
 | NHRP, PBR and OpenFabric | Daemon switches only. Enter settings in Raw Config. |
 
 **Raw Config** accepts [FRR commands](https://docs.frrouting.org/) in
@@ -129,9 +162,16 @@ see the separate
 - The app recognizes its own files by the first line. Changes made by hand
   below that line are overwritten on the next apply.
 - Password fields store values in `/etc/frr/luci-secrets.json`, mode
-  `0600`, retained by `sysupgrade`. The browser cannot read them back.
-  FRR still needs them in `/etc/frr/frr.conf`, also mode `0600`. Passwords
-  in Raw Config remain visible even in the preview.
+  `0600`, retained by `sysupgrade`. `/etc/config/frr` gets only a
+  reference to each one. The browser cannot read them back. FRR still
+  needs them in `/etc/frr/frr.conf`, also mode `0600`. Passwords in Raw
+  Config remain visible even in the preview.
+- To copy the settings to another router, copy both `/etc/config/frr` and
+  `/etc/frr/luci-secrets.json` before you apply there. Without the second
+  file the app refuses to apply and names the neighbor or interface whose
+  password is missing. ha-cluster copies only files in `/etc/config`.
+- Passwords cannot contain spaces. A BGP password can have up to 80
+  characters and a plain text RIP key up to 16.
 - Read and write permissions are separate. By default `-P 0` closes the
   local TCP consoles. `vtysh` uses Unix sockets. Check any tools that
   depend on the TCP ports before migrating.
@@ -160,7 +200,9 @@ as the button.
 
 ## Testing
 
-From the repository root, run the offline generator tests.
+From the repository root, run the offline tests. The tests of the password
+store need `ucode` and are skipped without it. Set `UCODE` to its path if it
+is not in `PATH`.
 
 ```sh
 sh scripts/test-export.sh
