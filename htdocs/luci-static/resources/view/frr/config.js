@@ -817,6 +817,22 @@ return view.extend({
 		o = free(s.option(form.DynamicList, 'lines', _('FRR configuration lines'),
 			_('Additional raw vtysh lines (such as route-maps, NHRP, PBR, or OpenFabric). Validated with vtysh -C before applying.')));
 
+		/* A failed apply reports back only if it ends before LuCI reloads the page. */
+		if (st.installed && !st.manual && !st.manual_file_detected && st.uci_in_sync === false) {
+			var note = ui.addNotification(null, E('div', {}, [
+				E('p', {}, [ _('FRR does not run the saved settings. The last apply failed, or an update of this app changed the generated configuration. See the preview on the Status page before you apply.') ]),
+				L.hasViewPermission() ? E('button', {
+					'class': 'cbi-button cbi-button-apply',
+					click: ui.createHandlerFn(api, function() {
+						return this.exportNow().then(function(res) {
+							if (res && res.ok)
+								note.remove();
+						});
+					})
+				}, [ _('Apply again') ]) : ''
+			]), 'warning');
+		}
+
 		api.bindApply(m);
 		api.bindEvents();
 		return m.render();

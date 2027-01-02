@@ -109,6 +109,10 @@ msgstr ""
 msgid "Apply Method"
 msgstr ""
 
+#: htdocs/luci-static/resources/view/frr/config.js:832
+msgid "Apply again"
+msgstr ""
+
 #: htdocs/luci-static/resources/view/frr/config.js:349
 #: htdocs/luci-static/resources/view/frr/config.js:365
 msgid "Area ID"
@@ -460,6 +464,13 @@ msgstr ""
 
 #: htdocs/luci-static/resources/view/frr/api.js:125
 msgid "FRR configuration validated and applied."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/frr/config.js:823
+msgid ""
+"FRR does not run the saved settings. The last apply failed, or an update of "
+"this app changed the generated configuration. See the preview on the Status "
+"page before you apply."
 msgstr ""
 
 #: htdocs/luci-static/resources/view/frr/status.js:106
